@@ -1,0 +1,259 @@
+---
+title: "Case 31: Summary of Data Analysis for H1–H2"
+subtitle: "Employees Federal Credit Union"
+author: "Yujia Luo"
+date: "2026-11-29"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+    code-fold: true
+    code-tools: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+options(width=100)
+knitr::opts_chunk$set(echo=TRUE, warning=FALSE, message=FALSE)
+f <- function(z) sprintf("%.3f",z)
+pf <- function(z) ifelse(z < .001, "< .001", paste0("= ",f(z)))
+```
+
+# Purpose and principal findings
+
+Employees Federal Credit Union (EFCU) wants to understand members' evaluations of its services and borrowing rates. This report tests the two assigned hypotheses using the designated cleaned Case 31 data.
+
+- **H1:** Regular share account awareness groups differ in perceived service adequacy. The one-way ANOVA is significant; the aware-and-used group gives lower adequacy ratings than each of the other two groups.
+- **H2:** The assigned paired comparison of Q8r and Q30 does not detect a mean numerical difference. This finding does not establish equivalence or consistency between the two questions because their response anchors differ and their favorable directions are opposite.
+
+# Data and analysis decisions
+
+The source is **`Case 31 Data_efcu_4.sav`**, recovered from the earlier instructor-materials ZIP supplied for Case 31. It contains **128 records and 53 variables**. The stored `filter_$` indicator selects only members living outside headquarters; it is **not applied**, because H1 and H2 concern all responding members. No survey weights are used. The narrative's 123 usable questionnaires differ from the supplied file's 128 rows; all supplied rows are retained rather than removing unidentified cases.
+
+H1 has 128 valid observations. H2 uses 107 complete pairs and excludes 21 records with no valid Q8r rating. Both tests use α = .05; the paired test is two-sided. Five-point ratings are treated as approximately interval, as required by the course methods. The survey describes random sampling, but independence and nonresponse bias cannot be established from these variables alone.
+
+| Hypothesis | Variables | Assigned method | Why the method fits |
+| --- | --- | --- | --- |
+| H1 | Q13 awareness group; Q33 service adequacy | One-way ANOVA | One categorical predictor with three independent groups and one numeric rating outcome |
+| H2 | Q8r borrowing-rate rating; Q30 agreement that CU rates are lower | Paired-samples t-test | Each respondent supplies both ratings; the test analyzes within-person differences |
+
+## Coding audit
+
+**H1:** The questionnaire defines original Q13 as 1 = aware and have used, 2 = aware but have not used, and 3 = unaware. The SAV file also contains an unlabeled `q13_r` equal to `4 - q13`. This report uses the **original Q13 and the questionnaire labels** so the identities of the groups are explicit. Using the reversed variable as a factor yields identical ANOVA statistics and pairwise comparisons, with groups renumbered. Q33 runs from 1 = strongly disagree to 5 = strongly agree with “The Credit Union's current financial services meet the needs of the members.”
+
+**H2:** The saved **`Q8_r`** (called Q8r in the assignment) runs from 1 = very low to 5 = very high borrowing rates; for valid original Q8 responses it equals `6 - q8`. Q30 runs from 1 = strongly disagree to 5 = strongly agree that CU loan rates are lower than those of other institutions. A high Q8r score indicates **higher perceived rates**, whereas a high Q30 score indicates **agreement with lower relative rates**. The assigned test is reported exactly on those scores. A separately labeled sensitivity check aligns the favorable direction of the first item and does not replace the assigned test.
+
+## Embedded inputs for reproduction
+
+The QMD embeds frequency counts extracted directly from the SAV file. The H1 table contains Q13 × Q33 counts. The H2 table contains the joint Q8r × Q30 counts **among complete pairs**, preserving the within-person relationship required for a paired test. Expanding these cells reproduces the analyses without exposing respondent records or requiring a separate data folder. Expanded rows represent frequency cells, not identifiable original respondents; their ordering has no substantive meaning. These inputs cannot support analyses involving other variables.
+
+```{r embedded-inputs}
+h1_counts <- read.csv(text = "q13,q33,n
+1,2,3
+1,3,6
+1,4,4
+2,3,12
+2,4,17
+2,5,3
+3,2,4
+3,3,27
+3,4,48
+3,5,4")
+h2_counts <- read.csv(text = "Q8_r,q30,n
+1,2,1
+2,1,1
+2,2,1
+2,3,1
+2,4,10
+2,5,4
+3,2,9
+3,3,33
+3,4,17
+4,1,1
+4,2,12
+4,3,10
+4,4,2
+4,5,1
+5,1,2
+5,2,2")
+h1 <- h1_counts[rep(seq_len(nrow(h1_counts)), h1_counts$n), c("q13","q33")]
+h1$awareness <- factor(h1$q13, levels=1:3,
+  labels=c("Aware and used", "Aware, not used", "Unaware"))
+h2 <- h2_counts[rep(seq_len(nrow(h2_counts)), h2_counts$n), c("Q8_r","q30")]
+stopifnot(nrow(h1)==128, nrow(h2)==107)
+```
+
+# H1: Awareness and adequacy of financial services
+
+## Hypothesis and descriptive results
+
+**Assigned H1:** Members' awareness of regular share accounts will influence their opinions on how well the current financial services meet their needs.
+
+The statistical null is that all three population Q33 means are equal. The alternative is that at least one mean differs. Because the data are observational, “influence” is tested as an **association**, not a causal effect. Q13 is a factor; treating its codes as a continuous predictor would test a different model.
+
+```{r h1-descriptives, results='asis'}
+groups <- split(h1$q33,h1$awareness)
+desc <- do.call(rbind,lapply(names(groups),function(nm) {
+  z <- groups[[nm]]; se <- sd(z)/sqrt(length(z)); ci <- mean(z)+c(-1,1)*qt(.975,length(z)-1)*se
+  data.frame(Group=nm,N=length(z),Mean=f(mean(z)),SD=f(sd(z)),
+    `95% CI for mean`=paste0("[",f(ci[1]),", ",f(ci[2]),"]"),check.names=FALSE)
+}))
+knitr::kable(desc, row.names=FALSE,caption="Q33 adequacy ratings by original Q13 awareness group")
+```
+
+The aware-and-used group has the lowest mean (3.077); the aware-but-not-used and unaware groups have means of 3.719 and 3.627. These are group averages on a five-point scale; they do not establish that every member in a group holds the same opinion. The used group is small (n = 13), which limits precision.
+
+## Assumptions and omnibus test
+
+A residual normality check and a median-centered Levene test (Brown–Forsythe form) assess the model. The variance test is correctly grouped by **Q13**, the predictor in H1. The course demonstration contains a variance-test line using Q15r; that unrelated grouping is not used here.
+
+```{r h1-tests, results='asis'}
+fit <- aov(q33 ~ awareness,data=h1)
+a <- summary(fit)[[1]]
+ssb <- a[1,"Sum Sq"]; sse <- a[2,"Sum Sq"]
+eta2 <- ssb/(ssb+sse)
+omega2 <- (ssb-a[1,"Df"]*a[2,"Mean Sq"])/(ssb+sse+a[2,"Mean Sq"])
+h1$absdev <- abs(h1$q33-ave(h1$q33,h1$awareness,FUN=median))
+bf <- summary(aov(absdev ~ awareness,data=h1))[[1]]
+sw <- shapiro.test(residuals(fit))
+kw <- kruskal.test(q33 ~ awareness,data=h1)
+welch <- oneway.test(q33 ~ awareness,data=h1,var.equal=FALSE)
+out <- data.frame(
+  Test=c("Residual Shapiro–Wilk","Median-centered Levene","One-way ANOVA", "Welch ANOVA", "Kruskal–Wallis"),
+  Statistic=c(paste0("W = ",f(sw$statistic)),paste0("F(2, 125) = ",f(bf[1,"F value"])),
+    paste0("F(2, 125) = ",f(a[1,"F value"])),
+    paste0("F(2, ",f(welch$parameter[2]),") = ",f(welch$statistic)),
+    paste0("H(2) = ",f(kw$statistic))),
+  p=c(pf(sw$p.value),pf(bf[1,"Pr(>F)"]),pf(a[1,"Pr(>F)"]),pf(welch$p.value),pf(kw$p.value)))
+knitr::kable(out,row.names=FALSE)
+knitr::kable(data.frame(Source=c("Between groups","Within groups","Total"),
+  SS=f(c(ssb,sse,ssb+sse)),df=c(2,125,127),
+  MS=c(f(a[1,"Mean Sq"]),f(a[2,"Mean Sq"]),"—")),row.names=FALSE,caption="ANOVA sums of squares")
+```
+
+The residual normality test is significant (p `r pf(sw$p.value)`), which is unsurprising for a bounded item with few categories. The Levene result (p `r pf(bf[1,"Pr(>F)"])`) supplies no evidence of unequal group variances; it does not prove that variances are identical. The assigned ANOVA finds a group difference, **F(2, 125) = `r f(a[1,"F value"])`, p `r pf(a[1,"Pr(>F)"])`**. Reject the equal-means null. The effect sizes are **η² = `r f(eta2)`** and **ω² = `r f(omega2)`**; approximately `r sprintf("%.1f",100*eta2)`% of sample variation in Q33 lies between the awareness groups.
+
+Welch ANOVA provides an unequal-variance check, and Kruskal–Wallis provides a rank-based sensitivity check. The latter is significant (p `r pf(kw$p.value)`). It tests group rank/distribution differences; interpreting it strictly as a median test requires similarly shaped distributions.
+
+## Post-hoc comparisons and decision
+
+```{r h1-tukey, results='asis'}
+tk <- TukeyHSD(fit)$awareness
+knitr::kable(data.frame(Comparison=rownames(tk),Difference=f(tk[,"diff"]),
+  `95% simultaneous CI`=paste0("[",f(tk[,"lwr"]),", ",f(tk[,"upr"]),"]"),
+  `Tukey adjusted p`=pf(tk[,"p adj"]),check.names=FALSE),row.names=FALSE,
+  caption="Tukey comparisons: first named group minus second named group")
+```
+
+Aware-but-not-used members rate adequacy **0.642 points higher** than aware-and-used members (Tukey-adjusted p = .011). Unaware members rate adequacy **0.550 points higher** than aware-and-used members (adjusted p = .017). The remaining comparison is not significant (adjusted p = .782). Tukey confidence intervals and p-values adjust for the three pairwise comparisons.
+
+**H1 receives statistical support as an association.** Members who have used regular share accounts report less favorable service adequacy than the other two groups. EFCU should investigate which needs users consider unmet, for example by asking about account features, fees, and service access. These survey results do not identify the cause of their lower ratings or justify assuming that awareness campaigns alone will improve satisfaction.
+
+# H2: Paired comparison of borrowing-rate opinions
+
+## Hypothesis and descriptive results
+
+**Assigned H2:** Members will not differ in their opinion on CU's loan rate (Q8r) and their agreement that CU's loan rate is lower than competitors' (Q30).
+
+Let D = Q8r − Q30. The conventional paired t-test uses H₀: μD = 0 and Hₐ: μD ≠ 0. The assignment's “no difference” prediction corresponds to this null; failing to reject it is not proof of equality.
+
+```{r h2-descriptives, results='asis'}
+d <- h2$Q8_r-h2$q30
+paired <- t.test(h2$Q8_r,h2$q30,paired=TRUE,alternative="two.sided")
+dz <- mean(d)/sd(d)
+knitr::kable(data.frame(Measure=c("Q8r: perceived borrowing rates", "Q30: CU rates lower than competitors", "Within-person difference: Q8r − Q30"),
+  N=107,Mean=f(c(mean(h2$Q8_r),mean(h2$q30),mean(d))),
+  SD=f(c(sd(h2$Q8_r),sd(h2$q30),sd(d)))),row.names=FALSE)
+```
+
+All descriptive statistics above use the **same 107 respondents**. Calculating the Q30 mean from all 128 records would change the comparison sample and would not describe the paired test.
+
+## Paired t-test, assumptions, and decision
+
+```{r h2-test, results='asis'}
+sw_d <- shapiro.test(d)
+wr <- wilcox.test(d,mu=0,exact=FALSE,correct=TRUE)
+knitr::kable(data.frame(
+  Evidence=c("Paired t-test", "Mean difference", "95% CI for mean difference", "Cohen's dz", "Shapiro–Wilk on differences", "Wilcoxon signed-rank sensitivity"),
+  Result=c(paste0("t(106) = ",f(paired$statistic),", p ",pf(paired$p.value)),
+    f(mean(d)),paste0("[",f(paired$conf.int[1]),", ",f(paired$conf.int[2]),"]"),f(dz),
+    paste0("W = ",f(sw_d$statistic),", p ",pf(sw_d$p.value)),
+    paste0("V = ",f(wr$statistic),", p ",pf(wr$p.value)))),row.names=FALSE)
+```
+
+The assigned test gives **t(106) = 0.601, p = .549**, with a mean difference of **0.084**, 95% CI **[−0.193, 0.362]**, and Cohen's dz = **0.058**. At α = .05, **fail to reject H₀**. There is insufficient evidence of a numerical mean difference on the assigned scoring. H2 is consistent with this test result, but is **not established as an equivalence claim**. Equivalence testing would require a justified, prespecified tolerance for a practically unimportant difference.
+
+The relevant normality assumption concerns the **differences**, not each item separately. The Shapiro–Wilk test detects nonnormal differences (p `r pf(sw_d$p.value)`); the data are discrete and bounded, and 107 complete pairs provide some protection for the mean-based approximation. The Wilcoxon signed-rank sensitivity test, using its asymptotic form with ties and continuity correction, is also nonsignificant (p `r pf(wr$p.value)`). It is not a test of mean equality and has additional symmetry assumptions for a location-shift interpretation. Neither analysis resolves the conceptual difference between the questions.
+
+## Interpretation of scale direction
+
+High Q8r and high Q30 ratings have opposite substantive meanings. Their paired Pearson correlation is **`r f(cor(h2$Q8_r,h2$q30))`**: members who perceive higher borrowing rates tend to agree less that EFCU rates are lower than competitors'. That negative relationship is substantively plausible. Similar raw-score averages cannot establish that members answered consistently or view the items as interchangeable.
+
+As an **exploratory scoring sensitivity check**, let favorable-rate Q8 = 6 − Q8r, so higher values indicate lower perceived rates. Compare it with Q30 on the same complete pairs:
+
+```{r h2-direction-sensitivity, results='asis'}
+aligned <- t.test(6-h2$Q8_r,h2$q30,paired=TRUE)
+knitr::kable(data.frame(
+  `Favorable Q8 mean`=f(mean(6-h2$Q8_r)),`Q30 mean`=f(mean(h2$q30)),
+  `Mean difference`=f(unname(aligned$estimate)),
+  `95% CI`=paste0("[",f(aligned$conf.int[1]),", ",f(aligned$conf.int[2]),"]"),
+  t=f(aligned$statistic),df=106,p=pf(aligned$p.value),check.names=FALSE),row.names=FALSE)
+```
+
+This aligned-direction check yields p = .020. It shows that the statistical conclusion depends on scoring direction. It does **not replace the assigned Q8r − Q30 result**, and aligning direction does not give the two questions identical anchors: one asks about the rate level and the other explicitly compares competitors. EFCU should use direct rate comparisons and follow-up questions before drawing pricing conclusions.
+
+# Conclusions and management implications
+
+1. **Investigate service adequacy among regular share account users.** Their mean adequacy rating is lower than both other groups. Ask about the specific unmet needs and verify service coding before selecting members for follow-up.
+2. **Treat the H2 finding narrowly.** The assigned test detects no average numerical gap, but does not demonstrate equivalent perceptions, logical consistency, or pricing competitiveness.
+3. **Validate with operational evidence.** Compare actual rates and fees with competitor products and combine this with survey follow-up. Cross-sectional perceptions alone cannot show why members borrow elsewhere.
+
+The main limitations are the small H1 user group, ordinal response scales, nonnormal residuals/differences, the 21 missing H2 pairs, possible nonresponse bias, and the discrepancy between the narrative and supplied record counts. Complete-case H2 results may be biased if members without a rate opinion differ systematically. H1 and H2 are treated as separate assigned analyses; no adjustment is applied across them. H1 post-hoc comparisons use Tukey familywise adjustment. Sensitivity analyses are exploratory and do not remove the original measurement limitations.
+
+# Appendix
+
+## Source materials
+
+- Canvas *Step 3-2: Summary of Data Analysis for H1–H2* and its submission page, supplied with this request. Required deliverables: QMD and HTML; publication through GitHub Pages; repository and Pages links under Appendix.
+- *Case 31: Employees Federal Credit Union*, printed pp. 705–709. Q8 appears on p. 707; Q13 and Q30 on p. 708; Q33 on p. 709.
+- Instructor-supplied `Case 31 Data_efcu_4.sav`, contained in the previously supplied Case 31 materials ZIP.
+- *IC–M08–Data Analysis Table–Research Questions–Case31–Assignment*: H1 and H2 wording and test mappings.
+- [Instructor's Case 31 analysis demonstration](https://github.com/jaejungca/case31/blob/main/Jung_Jae_case31_analysis_present-all.qmd), consulted for variable mapping and the H1 workflow. Calculations in this report use the supplied SAV file and the explicitly documented coding.
+
+## Optional verification against the original SAV file
+
+This disabled block is for private verification only; the main report uses embedded frequency counts and base R. The optional block requires `haven`. Keep respondent records out of a public repository.
+
+```{r optional-sav-check, eval=FALSE}
+library(haven)
+x <- as.data.frame(read_sav("Case 31 Data_efcu_4.sav"))
+x[] <- lapply(x,as.numeric)
+stopifnot(nrow(x)==128, ncol(x)==53)
+stopifnot(all(x$q13_r == 4-x$q13))
+x$awareness <- factor(x$q13,levels=1:3,
+  labels=c("Aware and used","Aware, not used","Unaware"))
+print(summary(aov(q33 ~ awareness,data=x)))
+valid <- complete.cases(x[c("Q8_r","q30")]) &
+  x$Q8_r %in% 1:5 & x$q30 %in% 1:5
+stopifnot(sum(valid)==107)
+print(t.test(x$Q8_r[valid],x$q30[valid],paired=TRUE))
+# Do not apply filter_$: both hypotheses concern all respondents.
+```
+
+## GitHub repository and GitHub Pages
+
+This report uses the existing Case 31 repository, with separate filenames for this H1–H2 submission.
+
+- [GitHub Repository](https://github.com/erttbx/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6)
+- [GitHub Pages — H1–H2 Report](https://erttbx.github.io/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6/Luo-Yujia-Case31-H1-H2.html)
+
+[![GitHub Repository](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCAxNDggMzAiPjxyZWN0IHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMTgxNzE3Ii8+PHRleHQgeD0iNzQiIHk9IjIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0id2hpdGUiPkdpdEh1YiBSZXBvc2l0b3J5PC90ZXh0Pjwvc3ZnPg==)](https://github.com/erttbx/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6)
+[![GitHub Pages](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCAxNDggMzAiPjxyZWN0IHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMjQ2M2ViIi8+PHRleHQgeD0iNzQiIHk9IjIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0id2hpdGUiPkdpdEh1YiBQYWdlczwvdGV4dD48L3N2Zz4=)](https://erttbx.github.io/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6/Luo-Yujia-Case31-H1-H2.html)
+
+## Reproduction
+
+Open `Luo-Yujia-Case31-H1-H2.qmd` in Positron and select **Render**, or run `quarto render Luo-Yujia-Case31-H1-H2.qmd`. The analysis uses base R and knitr; no SAV file or separate assets folder is required for the main report. The HTML opens as a scrolling report.
