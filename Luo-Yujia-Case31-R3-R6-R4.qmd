@@ -1,0 +1,568 @@
+---
+title: "Case 31: Summary of Data Analysis for R3, R6, and R4"
+subtitle: "Employees Federal Credit Union"
+author: "Yujia Luo"
+date: "2026-11-29"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    embed-resources: true
+    code-fold: true
+    code-tools: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| results: asis
+options(width=110, digits=6)
+fmt <- function(x, digits=3) formatC(x, format="f", digits=digits)
+pfmt <- function(p) ifelse(p < .001, "< .001", fmt(p))
+mdtable <- function(x, caption=NULL) {
+  if (!is.null(caption)) cat("\n**",caption,"**\n\n",sep="")
+  cat(paste(names(x),collapse=" | "),"\n")
+  cat(paste(rep("---",ncol(x)),collapse=" | "),"\n")
+  for (i in seq_len(nrow(x))) cat(paste(x[i,],collapse=" | "),"\n")
+  cat("\n")
+}
+```
+
+# Research scope and main findings
+
+This report addresses members' attitudes toward employee proficiency (R3), operational effectiveness (R6), and differences between members living in the headquarters area and elsewhere (R4a–R4c).
+
+Members rate employees favorably, and the employee-proficiency mean exceeds the course demonstration's benchmark of **4 (Agree)**. Operations are also generally rated positively, although statement frequency, account confidentiality, and application simplicity identify potential improvements. Residence is not associated with a clear difference in employee proficiency or service-awareness patterns. Application simplicity has a nominal residence difference, but this does not remain significant after adjustment for the operational comparisons.
+
+# Data, scoring, and analysis plan
+
+The analysis uses the instructor-supplied **`Case 31 Data_efcu_4.sav`**, recovered from the previously supplied Case 31 materials, containing **128 records and 53 variables**. All 128 records are retained: **57 headquarters-area members** (Q38 = 1) and **71 elsewhere** (Q38 = 2). The saved `filter_$` indicator is not applied; applying it would remove the headquarters group and prevent R4 comparisons. No survey weights are supplied.
+
+The narrative describes 300 sampled members, 125 returns, and 123 usable questionnaires. Its discrepancy with the supplied 128-row file is disclosed rather than resolved by deleting unidentified cases. Conclusions describe these respondents; possible nonresponse bias and coding uncertainty limit generalization.
+
+| Measure | Scoring and treatment |
+| --- | --- |
+| R3 employee proficiency | Mean of Q3–Q6, using all four answers; 1 = strongly disagree, 5 = strongly agree. Recomputed from the items and checked against `Att_employee`. |
+| R6 agreement items | Q31–Q34 remain separate, on the same 1–5 agreement scale. |
+| Q9 statement frequency | Report original categories; compare “about right” with other responses categorically. Higher frequency codes do not imply better performance. |
+| Q10 accuracy | Use `q10_r = 5 - Q10`: 1 = poor, 2 = fair, 3 = good, 4 = excellent. |
+| Q11 and Q12 | 1 = yes, 2 = no. Q12 code 3 means no answer and is excluded from yes/no analyses. |
+| Service awareness | Use supplied `q13_r`–`q26_r`: 1 = aware/used, 2 = aware/not used, 3 = unaware. |
+| Q37 overall management | `Q37_r = 6 - Q37` for valid original scores 1–5; 1 = very poor, 5 = excellent. No opinion/missing responses are excluded. |
+
+The prior reliability/factor-analysis assignment supports using Q3–Q6 as a practical employee summary, with imperfect one-factor fit acknowledged. It does not support averaging Q31–Q34. Those measurement results are not repeated here. The cleaned file's Q3–Q6 and Q31–Q34 descriptive moments match the previous analysis.
+
+**Important service-coding qualification:** the supplied raw service values and cleaned recodes reverse categories 1 and 3, although raw value labels already resemble the questionnaire labels. This report follows the designated cleaned recodes. Swapping category labels does not change the residence chi-square/Fisher tests, but it does change the substantive interpretation of use versus unawareness. Verify the instructor's coding log before making product-specific decisions.
+
+Tests are two-sided, with α = .05. Means on ordered rating scales follow the course's approximately interval treatment. Welch independent-samples tests allow unequal variances. Categorical comparisons use Pearson chi-square tests; when any expected cell is below 5, Fisher's exact test supplies the primary p-value. Holm adjustments are applied separately to the 14 R4b service tests and nine R4c operational tests. Confidence intervals and effect sizes remain unadjusted and are labeled accordingly.
+
+## Reproducible aggregate inputs
+
+The QMD embeds only group sample sizes, means, sample variances, and category counts calculated from the supplied SAV file. These are sufficient to reproduce the analyses below without publishing respondent records or requiring a separate data folder. The code uses base R. It cannot support new analyses requiring individual-level associations or paired observations.
+
+```{r}
+#| label: aggregate-inputs
+#| results: asis
+moments <- read.csv(text = "item,group,n,mean,variance
+q3,1,57,4.4035087719298245,0.4592731829573936
+q3,2,71,4.309859154929577,0.4169014084507042
+q4,1,57,4.385964912280702,0.4912280701754386
+q4,2,71,4.253521126760563,0.4776659959758552
+q5,1,57,4.157894736842105,0.38533834586466165
+q5,2,71,4.014084507042254,0.47122736418511063
+q6,1,57,4.175438596491228,0.5401002506265663
+q6,2,71,4.0,0.6857142857142857
+Employee_mean,1,57,4.280701754385965,0.3305137844611528
+Employee_mean,2,71,4.144366197183099,0.36725352112676046
+q10_r,1,57,3.491228070175439,0.43295739348370926
+q10_r,2,71,3.4507042253521125,0.39396378269617693
+q31,1,57,4.052631578947368,0.44360902255639095
+q31,2,71,3.859154929577465,0.46559356136820923
+q32,1,57,3.6842105263157894,0.6484962406015038
+q32,2,71,3.7464788732394365,0.620523138832998
+q33,1,57,3.5964912280701755,0.530701754385965
+q33,2,71,3.591549295774648,0.4164989939637826
+q34,1,57,3.280701754385965,0.8483709273182958
+q34,2,71,3.6056338028169015,0.3851106639839034
+Q37_r,1,54,4.018518518518518,0.43361285814115996
+Q37_r,2,67,4.104477611940299,0.6101311623699684", stringsAsFactors=FALSE)
+counts <- read.csv(text = "item,group,category,n
+q3,1,3,6
+q3,1,4,22
+q3,1,5,29
+q3,2,3,7
+q3,2,4,35
+q3,2,5,29
+q4,1,2,1
+q4,1,3,4
+q4,1,4,24
+q4,1,5,28
+q4,2,2,0
+q4,2,3,10
+q4,2,4,33
+q4,2,5,28
+q5,1,3,7
+q5,1,4,34
+q5,1,5,16
+q5,2,3,16
+q5,2,4,38
+q5,2,5,17
+q6,1,2,0
+q6,1,3,11
+q6,1,4,25
+q6,1,5,21
+q6,2,2,4
+q6,2,3,12
+q6,2,4,35
+q6,2,5,20
+q9,1,3,45
+q9,1,4,12
+q9,2,3,54
+q9,2,4,17
+q10,1,1,32
+q10,1,2,22
+q10,1,3,2
+q10,1,4,1
+q10,2,1,36
+q10,2,2,32
+q10,2,3,2
+q10,2,4,1
+q11,1,1,55
+q11,1,2,2
+q11,2,1,70
+q11,2,2,1
+q12,1,1,31
+q12,1,2,18
+q12,1,3,8
+q12,2,1,43
+q12,2,2,14
+q12,2,3,14
+q31,1,1,0
+q31,1,3,11
+q31,1,4,32
+q31,1,5,14
+q31,2,1,1
+q31,2,3,16
+q31,2,4,45
+q31,2,5,9
+q32,1,2,3
+q32,1,3,21
+q32,1,4,24
+q32,1,5,9
+q32,2,2,3
+q32,2,3,24
+q32,2,4,32
+q32,2,5,12
+q33,1,2,3
+q33,1,3,22
+q33,1,4,27
+q33,1,5,5
+q33,2,2,4
+q33,2,3,23
+q33,2,4,42
+q33,2,5,2
+q34,1,1,2
+q34,1,2,10
+q34,1,3,17
+q34,1,4,26
+q34,1,5,2
+q34,2,1,0
+q34,2,2,4
+q34,2,3,21
+q34,2,4,45
+q34,2,5,1
+q37,1,1,12
+q37,1,2,31
+q37,1,3,11
+q37,1,4,0
+q37,1,5,0
+q37,2,1,19
+q37,2,2,40
+q37,2,3,5
+q37,2,4,2
+q37,2,5,1
+q13_r,1,1,34
+q13_r,1,2,16
+q13_r,1,3,7
+q13_r,2,1,49
+q13_r,2,2,16
+q13_r,2,3,6
+q14_r,1,1,22
+q14_r,1,2,31
+q14_r,1,3,4
+q14_r,2,1,24
+q14_r,2,2,39
+q14_r,2,3,8
+q15_r,1,1,17
+q15_r,1,2,35
+q15_r,1,3,5
+q15_r,2,1,25
+q15_r,2,2,40
+q15_r,2,3,6
+q16_r,1,1,16
+q16_r,1,2,27
+q16_r,1,3,14
+q16_r,2,1,19
+q16_r,2,2,37
+q16_r,2,3,15
+q17_r,1,1,10
+q17_r,1,2,22
+q17_r,1,3,25
+q17_r,2,1,5
+q17_r,2,2,35
+q17_r,2,3,31
+q18_r,1,1,4
+q18_r,1,2,45
+q18_r,1,3,8
+q18_r,2,1,1
+q18_r,2,2,59
+q18_r,2,3,11
+q19_r,1,1,2
+q19_r,1,2,45
+q19_r,1,3,10
+q19_r,2,1,3
+q19_r,2,2,54
+q19_r,2,3,14
+q20_r,1,1,8
+q20_r,1,2,43
+q20_r,1,3,6
+q20_r,2,1,4
+q20_r,2,2,59
+q20_r,2,3,8
+q21_r,1,1,15
+q21_r,1,2,38
+q21_r,1,3,4
+q21_r,2,1,18
+q21_r,2,2,45
+q21_r,2,3,8
+q22_r,1,1,19
+q22_r,1,2,33
+q22_r,1,3,5
+q22_r,2,1,18
+q22_r,2,2,47
+q22_r,2,3,6
+q23_r,1,1,22
+q23_r,1,2,30
+q23_r,1,3,5
+q23_r,2,1,33
+q23_r,2,2,30
+q23_r,2,3,8
+q24_r,1,1,31
+q24_r,1,2,25
+q24_r,1,3,1
+q24_r,2,1,38
+q24_r,2,2,32
+q24_r,2,3,1
+q25_r,1,1,36
+q25_r,1,2,21
+q25_r,1,3,0
+q25_r,2,1,42
+q25_r,2,2,25
+q25_r,2,3,4
+q26_r,1,2,37
+q26_r,1,3,20
+q26_r,2,2,43
+q26_r,2,3,28", stringsAsFactors=FALSE)
+```
+
+```{r}
+#| label: statistical-functions
+#| include: false
+#| results: asis
+overall <- function(v) {
+  z <- moments[moments$item==v,]; n <- sum(z$n); m <- sum(z$n*z$mean)/n
+  s2 <- sum((z$n-1)*z$variance + z$n*(z$mean-m)^2)/(n-1)
+  c(n=n, mean=m, sd=sqrt(s2))
+}
+one_sample <- function(v, mu) {
+  z <- overall(v); se <- z["sd"]/sqrt(z["n"]); df <- z["n"]-1
+  t <- (z["mean"]-mu)/se
+  c(z,mu=mu,t=unname(t),df=unname(df),p=unname(2*pt(-abs(t),df)),
+    lower=unname(z["mean"]-qt(.975,df)*se),
+    upper=unname(z["mean"]+qt(.975,df)*se))
+}
+welch <- function(v) {
+  z <- moments[moments$item==v,]; z <- z[order(z$group),]
+  e <- z$variance/z$n; se <- sqrt(sum(e)); df <- sum(e)^2/sum(e^2/(z$n-1))
+  difference <- z$mean[1]-z$mean[2]; t <- difference/se
+  c(n1=z$n[1],m1=z$mean[1],sd1=sqrt(z$variance[1]),
+    n2=z$n[2],m2=z$mean[2],sd2=sqrt(z$variance[2]),
+    difference=difference,t=t,df=df,p=2*pt(-abs(t),df),
+    lower=difference-qt(.975,df)*se,upper=difference+qt(.975,df)*se)
+}
+ctab <- function(v, keep=NULL) {
+  z <- counts[counts$item==v,]
+  if (!is.null(keep)) z <- z[z$category %in% keep,]
+  tab <- xtabs(n ~ group + category, z)
+  tab[,colSums(tab)>0,drop=FALSE]
+}
+cat_test <- function(v,keep=NULL) {
+  tab <- ctab(v,keep); x <- suppressWarnings(chisq.test(tab,correct=FALSE))
+  sparse <- any(x$expected<5)
+  p <- if (sparse) fisher.test(tab, workspace=2000000)$p.value else x$p.value
+  list(tab=tab,chi=unname(x$statistic),df=unname(x$parameter),
+       pearson_p=x$p.value,p=p,method=if(sparse) "Fisher exact" else "Pearson", 
+       min_expected=min(x$expected),V=sqrt(unname(x$statistic)/sum(tab)))
+}
+show_one <- function(vs, mus, labels) {
+  a <- t(mapply(one_sample,vs,mus))
+  mdtable(data.frame(Measure=labels,N=a[,"n"],Mean=fmt(a[,"mean"],2),
+    SD=fmt(a[,"sd"],2),Reference=mus,t=fmt(a[,"t"],2),df=a[,"df"],
+    p=pfmt(a[,"p"]),Holm_p=pfmt(p.adjust(a[,"p"],"holm")),
+    Mean_CI=paste0("[",fmt(a[,"lower"],2),", ",fmt(a[,"upper"],2),"]"),
+    check.names=FALSE))
+  invisible(a)
+}
+```
+
+# R3: Attitudes toward employee proficiency
+
+**Question:** What are members' attitudes and beliefs about credit-union employees' proficiencies?
+
+First, describe the four items. Agreement means a score of 4 or 5; each item has 128 valid answers. The employee composite is an equal-weight average, not an average of unrelated operational items.
+
+```{r}
+#| label: r3-item-descriptives
+#| results: asis
+vs <- paste0("q",3:6)
+labels <- c("Courteous (Q3)","Helpful (Q4)","Professional (Q5)","Available (Q6)")
+z <- t(sapply(vs,overall))
+agree <- sapply(vs,function(v) sum(counts$n[counts$item==v & counts$category>=4]))
+mdtable(data.frame(Item=labels,N=z[,"n"],Mean=fmt(z[,"mean"],2),SD=fmt(z[,"sd"],2),
+  Agree_n=agree,Agree_percent=fmt(100*agree/z[,"n"],1)))
+```
+
+The proficiency summary tests **H₀: μ = 4** against **H₁: μ ≠ 4**, following the instructor's R3 demonstration. This is a stronger benchmark than 3 (uncertain). The 95% interval below estimates the population mean under the sampling assumptions.
+
+```{r}
+#| label: r3-composite-test
+#| results: asis
+r3 <- show_one("Employee_mean",4,"Employee proficiency average")
+dz <- (r3[1,"mean"]-4)/r3[1,"sd"]
+cat("\nStandardized difference from 4 (Cohen's dz): **",fmt(dz),"**.\n\n",sep="")
+```
+
+**Interpretation:** members generally agree that employees are proficient. The composite mean is approximately **4.21**, above 4 with p < .001. Courtesy and helpfulness receive the strongest item ratings; availability has the lowest agreement share. The difference above 4 is modest in scale units, so management should preserve these strengths while examining access and availability. This result does not establish that every member agrees or that ratings are free of response bias.
+
+# R6: Attitudes toward operational effectiveness
+
+**Question:** What are members' attitudes and beliefs about how effectively the credit union operates?
+
+## Statement frequency, accuracy, clarity, and confidentiality
+
+The following table reports all observed original categories. Percentages exclude invalid or missing answers item by item. Zero-count categories are retained where relevant to show the questionnaire's response range.
+
+```{r}
+#| label: r6-categorical-descriptions
+#| results: asis
+freq_labels <- list(q9=c("Too often","Very often","About right","Not often enough","Never"),
+ q10=c("Excellent","Good","Fair","Poor"),q11=c("Yes","No"),q12=c("Yes","No"),
+ q37=c("Excellent","Good","Average","Poor","Very poor"))
+frequency <- function(v) {
+  lev <- seq_along(freq_labels[[v]]); z <- counts[counts$item==v & counts$category %in% lev,]
+  n <- sapply(lev,function(k) sum(z$n[z$category==k]))
+  data.frame(Item=v,Response=freq_labels[[v]],n=n,Valid_percent=fmt(100*n/sum(n),1))
+}
+mdtable(do.call(rbind,lapply(c("q9","q10","q11","q12"),frequency)))
+cat("\nQ12: **22 no-answer records** (17.2% of all 128); valid yes/no N = **106**.\n\n")
+```
+
+Statements arrive at an appropriate frequency for **99/128 (77.3%)**, while **29/128 (22.7%)** want them more often. Accuracy is excellent or good for **122/128 (95.3%)** and statements are easy to understand for **125/128 (97.7%)**. Account confidentiality is affirmed by **74/106 (69.8%)** valid respondents, but **32/106 (30.2%)** answer no. The confidentiality concern deserves follow-up even when overall ratings are favorable.
+
+To illustrate the course's categorical goodness-of-fit method, the next tests use explicitly stated **50:50 reference distributions**: about-right frequency versus all other frequency responses, and yes versus no for Q11/Q12. These are analytical benchmarks, not established service targets. Their p-values test unequal proportions; they do not measure how close performance is to a business goal.
+
+```{r}
+#| label: r6-goodness-of-fit
+#| results: asis
+gof_counts <- list(Frequency=c(99,29),Clarity=c(125,3),Confidentiality=c(74,32))
+gof <- lapply(gof_counts,function(x) chisq.test(x,p=c(.5,.5)))
+p <- sapply(gof,function(x)x$p.value)
+mdtable(data.frame(Measure=names(gof),Counts=sapply(gof_counts,paste,collapse=" / "),
+ Chi_square=fmt(sapply(gof,function(x)unname(x$statistic)),2),df=1,
+ p=pfmt(p),Holm_p=pfmt(p.adjust(p,"holm"))))
+```
+
+The about-right and yes categories are more frequent than their alternatives under these references. Statistical significance does not erase the 29 frequency concerns or 32 confidentiality concerns.
+
+## Separate operational ratings and overall management
+
+Q31–Q34 are analyzed separately, as required by the earlier measurement decision. One-sample tests compare these means with **3 (uncertain)**. Accuracy Q10r is compared with **3 (good)**; overall management Q37r with **3 (average)**. These named benchmarks avoid using an inappropriate common midpoint for different scales. Holm adjustment covers the six rating tests shown together.
+
+```{r}
+#| label: r6-rating-tests
+#| results: asis
+r6_vars <- c("q10_r","q31","q32","q33","q34","Q37_r")
+r6_labels <- c("Statement accuracy (1–4)","Personnel confidentiality","Prompt processing",
+               "Services meet needs","Application simplicity","Overall management")
+r6 <- show_one(r6_vars,rep(3,6),r6_labels)
+vs <- paste0("q",31:34)
+agree <- sapply(vs,function(v) sum(counts$n[counts$item==v & counts$category>=4]))
+mdtable(data.frame(Item=r6_labels[2:5],Agree_n=agree,Agree_percent=fmt(100*agree/128,1)))
+mdtable(frequency("q37"))
+cat("\nOverall management: valid N = **121**; missing/no opinion = **7**.\n\n")
+```
+
+**Interpretation:** all six rating means exceed their named reference after Holm adjustment. Personnel confidentiality has the highest agreement among Q31–Q34 (**78.1%**). Application simplicity has the lowest mean (**3.46**) and agreement share (**57.8%**), making it a practical improvement area. The Q12 and Q31 confidentiality items address related but distinct statements and use different denominators; their percentages should not be treated as interchangeable.
+
+Overall management is rated excellent or good by **102/121 (84.3%)** valid respondents. Its recoded mean is approximately **4.07**, above “average.” There is no single overall operational-effectiveness composite. These favorable opinions do not establish objective processing speed or rule out privacy problems.
+
+# R4: Differences by residence
+
+Residence is an observed grouping variable, not a randomized treatment. Every difference below is **headquarters minus elsewhere**. A nonsignificant test means the data do not establish a difference; it does not prove equivalence.
+
+## R4a: Employee proficiency
+
+```{r}
+#| label: r4a-welch
+#| results: asis
+w3 <- welch("Employee_mean")
+mdtable(data.frame(Group=c("Headquarters","Elsewhere"),N=w3[c("n1","n2")],
+ Mean=fmt(w3[c("m1","m2")],2),SD=fmt(w3[c("sd1","sd2")],2)))
+mdtable(data.frame(Difference=fmt(w3["difference"]),t=fmt(w3["t"],2),
+ df=fmt(w3["df"],2),p=pfmt(w3["p"]),
+ CI_95=paste0("[",fmt(w3["lower"]),", ",fmt(w3["upper"]),"]")))
+pooled_sd <- sqrt(((w3["n1"]-1)*w3["sd1"]^2+(w3["n2"]-1)*w3["sd2"]^2)/(w3["n1"]+w3["n2"]-2))
+cat("\nCohen's d (pooled descriptive standardization): **",fmt(w3["difference"]/pooled_sd),"**.\n\n",sep="")
+```
+
+Headquarters members report a slightly higher proficiency mean (**4.28 versus 4.14**), but Welch's t(122.49) = 1.30, p = .195, with an unadjusted 95% difference interval of approximately **[−0.071, 0.344]**. The observed difference is small (d ≈ .23), and this sample does not provide clear evidence of a residence difference in employee proficiency.
+
+## R4b: Awareness and use of all 14 services
+
+For each service, H₀ states that the three-category awareness/use distribution is independent of residence. A mean t-test is not appropriate for these categories. Counts below follow the cleaned recodes; each headquarters row totals 57 and each elsewhere row 71. “Used / known-unused / unaware” is the category order. Q26 has no reported users, so its all-zero use category is omitted from the test, leaving a 2 × 2 table.
+
+```{r}
+#| label: r4b-cross-tabs
+#| results: asis
+services <- c("Regular share accounts","Special subaccounts","Christmas club accounts",
+ "Individual retirement accounts","MasterCard","Signature loans","New car loans",
+ "Late-model car loans","Older-model car loans","Household/appliance loans",
+ "Recreational loans","Share-collateralized loans","IRA loans","Line of credit loans")
+service_vars <- paste0("q",13:26,"_r")
+service_results <- lapply(service_vars,cat_test)
+full_counts <- function(v,g) {
+ z <- counts[counts$item==v & counts$group==g,]
+ sapply(1:3,function(k) sum(z$n[z$category==k]))
+}
+mdtable(data.frame(Service=services,
+ Headquarters_counts=sapply(service_vars,function(v)paste(full_counts(v,1),collapse=" / ")),
+ Elsewhere_counts=sapply(service_vars,function(v)paste(full_counts(v,2),collapse=" / ")),
+ Headquarters_aware_percent=sapply(service_vars,function(v)fmt(100*sum(full_counts(v,1)[1:2])/57,1)),
+ Elsewhere_aware_percent=sapply(service_vars,function(v)fmt(100*sum(full_counts(v,2)[1:2])/71,1))))
+sp <- sapply(service_results,function(x)x$p)
+mdtable(data.frame(Service=services,Chi_square=fmt(sapply(service_results,function(x)x$chi),2),
+ df=sapply(service_results,function(x)x$df),
+ Pearson_p=pfmt(sapply(service_results,function(x)x$pearson_p)),
+ Primary_method=sapply(service_results,function(x)x$method),Primary_p=pfmt(sp),
+ Holm_p=pfmt(p.adjust(sp,"holm")),Cramers_V=fmt(sapply(service_results,function(x)x$V))))
+```
+
+**Interpretation:** none of the 14 services shows a statistically significant residence association using its primary test, either before or after Holm adjustment. Pearson statistics are displayed for consistency and effect-size calculation, but Fisher p-values govern sparse tables. The data do not justify a claim that headquarters residence explains service-awareness differences. This does not establish equal awareness, and limited cell sizes reduce sensitivity for rarely used products.
+
+## R4c: Operational effectiveness
+
+Numeric comparisons cover statement accuracy, each separate Q31–Q34 item, and overall management. Categorical comparisons cover Q9 frequency, Q11 clarity, and Q12 confidentiality. This produces **nine operational tests**, treated as one Holm family. Q12 excludes no-answer cases; overall management excludes seven unavailable ratings.
+
+```{r}
+#| label: r4c-comparisons
+#| results: asis
+op_vars <- c("q10_r","q31","q32","q33","q34","Q37_r")
+op_labels <- r6_labels
+op_w <- t(sapply(op_vars,welch))
+op_cat <- list(cat_test("q9"),cat_test("q11"),cat_test("q12",1:2))
+op_p <- c(op_w[,"p"],sapply(op_cat,function(x)x$p))
+op_holm <- p.adjust(op_p,"holm")
+mdtable(data.frame(Measure=op_labels,HQ_N=op_w[,"n1"],HQ_mean=fmt(op_w[,"m1"],2),HQ_SD=fmt(op_w[,"sd1"],2),
+ Else_N=op_w[,"n2"],Else_mean=fmt(op_w[,"m2"],2),Else_SD=fmt(op_w[,"sd2"],2)))
+mdtable(data.frame(Measure=op_labels,Difference=fmt(op_w[,"difference"]),
+ CI_95=paste0("[",fmt(op_w[,"lower"]),", ",fmt(op_w[,"upper"]),"]"),
+ t=fmt(op_w[,"t"],2),df=fmt(op_w[,"df"],2),p=pfmt(op_w[,"p"]),Holm_p=pfmt(op_holm[1:6])))
+cat_labels <- c("Frequency: about right / insufficient","Clarity: yes / no","Confidentiality: yes / no")
+mdtable(data.frame(Measure=cat_labels,
+ HQ_counts=sapply(op_cat,function(x)paste(x$tab[1,],collapse=" / ")),
+ Else_counts=sapply(op_cat,function(x)paste(x$tab[2,],collapse=" / ")),
+ Chi_square=fmt(sapply(op_cat,function(x)x$chi),2),df=1,
+ Primary_method=sapply(op_cat,function(x)x$method),
+ p=pfmt(op_p[7:9]),Holm_p=pfmt(op_holm[7:9]),
+ Cramers_V=fmt(sapply(op_cat,function(x)x$V))))
+mdtable(data.frame(Measure=c("About-right frequency","Easy-to-understand statements","Confidential accounts"),
+ HQ_percent=c(fmt(100*45/57,1),fmt(100*55/57,1),fmt(100*31/49,1)),
+ Else_percent=c(fmt(100*54/71,1),fmt(100*70/71,1),fmt(100*43/57,1))))
+```
+
+**Interpretation:** application simplicity is rated lower by headquarters members (**3.28 versus 3.61**). The unadjusted Welch result is t(94.24) = −2.28, p = .025, difference = **−0.325**, unadjusted 95% CI **[−0.608, −0.042]**. However, its Holm-adjusted p is approximately **.224** across the nine operational tests. This is a tentative pattern for follow-up, not a confirmed residence effect. The other numerical and categorical comparisons are nonsignificant even before adjustment.
+
+Q12 yes/no denominators are **49 headquarters** and **57 elsewhere**; excluded no answers are 8 and 14, respectively. Overall-management valid sample sizes are **54 and 67**. Unequal missingness could affect comparisons if the missing opinions differ systematically.
+
+# Recommendations and limitations
+
+1. **Maintain employee-service strengths.** Preserve courtesy and helpfulness and examine whether availability meets members' schedules.
+2. **Review statement preferences.** Ask members wanting more frequent statements about desired timing and delivery channels rather than changing frequency for everyone.
+3. **Investigate confidentiality concerns.** Clarify what led 32 valid respondents to answer no on Q12 and examine the 22 no answers. Perception data alone cannot establish whether an actual privacy breach occurred.
+4. **Simplify the loan-application experience.** Review confusing instructions, required documents, and completion steps. Examine the tentative headquarters pattern with additional data; the adjusted test does not establish a difference.
+5. **Verify service coding before targeted campaigns.** The residence association tests are invariant to category relabeling, but product-use narratives are not. No tested service supplies clear evidence for residence-specific messaging.
+
+The analysis follows the assigned methods but treats rating scales as approximately interval, relies on a small responding sample, and examines multiple outcomes. Robustness to ordinal models was not tested. Unadjusted confidence intervals are useful estimates, not familywise simultaneous intervals. Nonsignificant findings do not demonstrate equivalence, and residence associations do not establish causality. The questionnaire's 123-versus-128 discrepancy and service coding should be reconciled before client decisions.
+
+# Appendix
+
+## Analysis coverage
+
+| Question | Variables | Reported evidence |
+| --- | --- | --- |
+| R3 | Q3–Q6 employee mean | Item descriptions, composite description, one-sample test versus 4, confidence interval, standardized effect |
+| R6 | Q9–Q12, Q31–Q34, Q37 | Valid frequencies, explicit goodness-of-fit references, separate rating tests, overall management |
+| R4a | Q38 and employee mean | Group descriptions, Welch test, difference interval, effect size |
+| R4b | Q38 and Q13r–Q26r | All 14 cross-tabs, chi-square statistics, sparse-cell exact tests, Holm adjustment, Cramér's V |
+| R4c | Q38 and R6 measures | Six Welch tests, three categorical tests, group denominators, Holm adjustment |
+
+## Source materials
+
+- Instructor-supplied `Case 31 Data_efcu_4.sav`, contained in the previously supplied Case 31 materials.
+- *Case 31: Employees Federal Credit Union*, printed pp. 705–709; questionnaire and codebook, pp. 707–709.
+- *IC–M08–Data Analysis Table–Research Questions–Case31–Assignment*, including R3 and R4a–R4c mappings.
+- Canvas Step 3-0, Step 3-1, and the submission page supplied with this request.
+- [Instructor's Case 31 analysis demonstration](https://github.com/jaejungca/case31/blob/main/Jung_Jae_case31_analysis_present-all.qmd), used to confirm the R3 reference of 4 and categorical treatment of Q9.
+- Prior *Case 31: Reliability and Factor Analysis for R3 and R6* submission, used only for measurement decisions.
+
+## Optional check against the local SAV file
+
+The report itself does not require this file or `haven`. To verify the group summaries directly, put the instructor's SAV file beside the QMD and run the optional code below. Do not upload respondent records to a public repository.
+
+```{r}
+#| label: optional-local-data-check
+#| eval: false
+library(haven)
+x <- as.data.frame(read_sav("Case 31 Data_efcu_4.sav"))
+x[] <- lapply(x,as.numeric)
+stopifnot(nrow(x)==128, sum(x$q38==1)==57, sum(x$q38==2)==71)
+x$Employee_mean <- rowMeans(x[paste0("q",3:6)],na.rm=FALSE)
+stopifnot(isTRUE(all.equal(x$Employee_mean,x$Att_employee,check.attributes=FALSE)))
+# Do not apply filter_$. Keep both residence groups.
+x$q12[!x$q12 %in% 1:2] <- NA
+x$Q37_r <- ifelse(x$q37 %in% 1:5,6-x$q37,NA_real_)
+print(t.test(x$Employee_mean,mu=4))
+print(t.test(Employee_mean ~ q38,data=x))
+print(t.test(q34 ~ q38,data=x))
+print(table(x$q38,x$q12,useNA="ifany"))
+for (i in 13:26) print(table(x$q38,x[[paste0("q",i,"_r")]]))
+```
+
+## GitHub repository and GitHub Pages
+
+This report shares the existing Case 31 repository with the earlier R1, R2, R5, and R6 assignment. Each report has its own filename and direct GitHub Pages link.
+
+- [GitHub Repository](https://github.com/erttbx/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6)
+- [GitHub Pages — R3, R6, and R4 Report](https://erttbx.github.io/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6/Luo-Yujia-Case31-R3-R6-R4.html)
+
+Report files: `Luo-Yujia-Case31-R3-R6-R4.qmd` and `Luo-Yujia-Case31-R3-R6-R4.html`. The repository homepage continues to open the earlier assignment; the direct report link above opens this submission.
+
+## Reproduction
+
+Open this QMD in Positron and select **Render**, or run `quarto render Luo-Yujia-Case31-R3-R6-R4.qmd`. The main analysis uses base R and embedded aggregate inputs; the optional local SAV check is disabled. The HTML can be opened directly without a separate image or assets folder.
+
