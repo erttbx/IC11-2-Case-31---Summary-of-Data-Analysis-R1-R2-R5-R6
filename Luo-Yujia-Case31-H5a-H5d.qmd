@@ -1,0 +1,357 @@
+---
+title: "Case 31: Summary of Data Analysis for H5a–H5d"
+subtitle: "Employees Federal Credit Union · Multiple Regression"
+author: "Yujia Luo"
+date: "2026-11-29"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+    code-fold: true
+    code-tools: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+options(width=100)
+knitr::opts_chunk$set(echo=TRUE,warning=FALSE,message=FALSE,error=FALSE,
+  dev="svg",fig.width=8,fig.height=5,fig.path="tmp/h5-figures/")
+f <- function(z) sprintf("%.3f",z)
+pf <- function(z) ifelse(z < .001,"< .001",paste0("= ",f(z)))
+```
+
+# Purpose and principal findings
+
+This report examines whether four specific service evaluations are associated with members' overall rating of how Employees Federal Credit Union (EFCU) is managed and operated. Following the assignment, **one multiple regression includes all four predictors simultaneously**. Each hypothesis is evaluated from its coefficient while holding the other three predictors constant.
+
+The model explains **30.1%** of the sample variation in overall ratings. Confidentiality, prompt loan processing, and services meeting members' needs have positive coefficients that are significant at the conventional .05 level. Application simplicity does not have a statistically significant independent association. These findings support H5a–H5c under the assigned analysis, while H5d is not supported. The evidence for H5a is weaker than for H5b and H5c and does not survive a four-test Holm adjustment.
+
+# Data, hypotheses, and method
+
+## Data source and scoring
+
+The analysis uses the instructor-designated **`Case 31 Data_efcu_4.sav`**, recovered from the Case 31 materials ZIP supplied for the earlier assignment. It contains **128 rows and 53 variables**. All residence groups are eligible: the saved `filter_$` indicator selecting non-headquarters members is **not applied**. No survey weights are used.
+
+The dependent variable is **Q37r**, recomputed as `6 − Q37` for valid Q37 scores of 1–5 and checked against the saved `Q37_r`. Thus, 1 = very poor and 5 = excellent. Seven members have no valid overall rating; listwise deletion leaves **121 complete cases**. Q31–Q34 have valid responses for these cases. No “no opinion” response is scored as an attitude value. The narrative's 123 usable questionnaires differ from the provided file's 128 rows; this discrepancy is disclosed rather than resolved by deleting unidentified cases.
+
+Q37 asks about overall management and operation. The course calls this “operational efficiency,” but it is a **perception rating**, not a direct measurement of processing cost, productivity, or actual efficiency. Q31–Q34 are separate predictors on a 1–5 agreement scale and are not averaged into a composite.
+
+| Hypothesis | Expected relationship with Q37r | Predictor and measurement |
+| --- | --- | --- |
+| H5a | Positive | Q31: personnel keep personal financial information confidential |
+| H5b | Positive | Q32: CU is prompt in processing loan applications |
+| H5c | Positive | Q33: current financial services meet members' needs |
+| H5d | Positive | Q34: loan applications are simple and easy to complete |
+
+For each hypothesis, the conventional coefficient test is H₀: βj = 0 versus Hₐ: βj ≠ 0. Support requires a positive estimated coefficient and a two-sided p-value below .05. Confidence intervals are 95% and unadjusted unless stated otherwise. A Holm adjustment across the four slopes is reported as a multiplicity sensitivity check.
+
+## Why multiple regression is appropriate
+
+The hypotheses share one numeric outcome and propose four predictors that may overlap. Multiple regression estimates each predictor's **partial association** with the outcome while controlling statistically for the others. Four separate simple regressions would answer a different question because they would not isolate these partial relationships. Ratings are treated as approximately interval, following the assigned method, although their ordinal and bounded nature limits this approximation.
+
+The fitted model is:
+
+`Predicted Q37r = b0 + b1 × Q31 + b2 × Q32 + b3 × Q33 + b4 × Q34`
+
+The research is cross-sectional and observational. Positive coefficients provide evidence of association, not proof that changing a service attribute will cause a corresponding change in overall ratings.
+
+## Reproducible embedded data
+
+The QMD contains **joint frequency counts of all five model variables** from the 121 complete records. Expanding these frequency cells preserves the regression coefficients, standard errors, residual distribution, and diagnostic calculations without requiring a separate SAV file. Each expanded row represents a response pattern; its order does not identify an original respondent or reflect time. These counts cannot support analyses involving variables outside this model. No respondent identifiers are included.
+
+```{r embedded-data}
+cells <- read.csv(text="Q37_r,q31,q32,q33,q34,n
+1,4,3,3,3,1
+2,3,2,3,4,1
+2,3,3,4,3,1
+3,3,3,3,3,3
+3,3,4,3,4,1
+3,4,2,3,2,1
+3,4,2,3,4,1
+3,4,3,2,2,1
+3,4,3,3,3,2
+3,4,3,4,3,2
+3,4,4,2,4,2
+3,4,4,4,4,2
+3,5,4,3,1,1
+4,1,3,4,3,1
+4,3,2,4,4,1
+4,3,3,3,3,4
+4,3,3,3,4,1
+4,3,3,4,3,2
+4,3,3,4,4,1
+4,3,4,3,2,1
+4,3,4,3,4,3
+4,3,4,4,2,1
+4,3,4,4,4,3
+4,3,5,4,4,1
+4,4,2,4,2,1
+4,4,2,4,4,1
+4,4,3,3,2,1
+4,4,3,3,3,5
+4,4,3,3,4,1
+4,4,3,4,3,5
+4,4,4,2,4,1
+4,4,4,3,3,1
+4,4,4,3,4,6
+4,4,4,4,2,1
+4,4,4,4,3,1
+4,4,4,4,4,16
+4,4,4,4,5,1
+4,4,4,5,4,1
+4,4,5,3,4,2
+4,4,5,4,4,2
+4,5,3,3,3,2
+4,5,4,4,4,3
+4,5,5,4,4,1
+5,3,3,4,4,1
+5,3,4,4,2,1
+5,4,3,3,3,1
+5,4,3,4,1,1
+5,4,3,4,4,1
+5,4,4,3,2,1
+5,4,4,3,4,1
+5,4,4,4,3,1
+5,4,4,4,4,3
+5,4,5,4,4,4
+5,4,5,4,5,1
+5,4,5,5,4,1
+5,5,3,4,2,2
+5,5,3,4,3,1
+5,5,3,5,3,1
+5,5,4,4,4,1
+5,5,5,2,4,2
+5,5,5,4,4,2
+5,5,5,4,5,1
+5,5,5,5,2,2
+5,5,5,5,3,1
+5,5,5,5,4,1")
+dat <- cells[rep(seq_len(nrow(cells)),cells$n),c("Q37_r","q31","q32","q33","q34")]
+rownames(dat) <- NULL
+stopifnot(nrow(dat)==121, all(as.matrix(dat) %in% 1:5))
+fit <- lm(Q37_r ~ q31+q32+q33+q34,data=dat)
+sm <- summary(fit)
+cf <- sm$coefficients
+ci <- confint(fit)
+labels <- c("Overall management/operations (Q37r)","Confidentiality (Q31)",
+  "Prompt processing (Q32)","Services meet needs (Q33)","Simple applications (Q34)")
+```
+
+# Results
+
+## Descriptive statistics
+
+```{r descriptive-statistics, results='asis'}
+desc <- data.frame(Measure=labels,N=nrow(dat),
+  Mean=f(sapply(dat,mean)),SD=f(sapply(dat,sd)),
+  Minimum=sapply(dat,min),Maximum=sapply(dat,max))
+knitr::kable(desc,row.names=FALSE,caption="Descriptive statistics for the same 121 complete cases")
+```
+
+Overall ratings are favorable on average (mean = `r f(mean(dat$Q37_r))` out of 5). Confidentiality has the highest predictor mean, whereas application simplicity has the lowest. These means describe current perceptions; the regression addresses how perceptions vary together after accounting for the other predictors.
+
+## Overall model fit
+
+```{r model-fit, results='asis'}
+fs <- sm$fstatistic
+model_p <- stats::pf(fs[1],fs[2],fs[3],lower.tail=FALSE)
+rss <- sum(residuals(fit)^2)
+tss <- sum((dat$Q37_r-mean(dat$Q37_r))^2)
+knitr::kable(data.frame(
+  Evidence=c("Complete cases","R-squared","Adjusted R-squared","Residual standard error",
+    "Overall F-test","Overall p-value"),
+  Result=c(nrow(dat),f(sm$r.squared),f(sm$adj.r.squared),f(sm$sigma),
+    paste0("F(4, 116) = ",f(fs[1])),pf(model_p))),row.names=FALSE)
+knitr::kable(data.frame(Source=c("Regression","Residual","Total"),
+  SS=f(c(tss-rss,rss,tss)),df=c(4,116,120)),row.names=FALSE,
+  caption="Regression ANOVA: overall joint test of the four slopes")
+```
+
+The regression is significant, **F(4, 116) = `r f(fs[1])`, p `r pf(model_p)`**. Reject the joint null that all four population slopes equal zero. The predictors collectively account for **`r sprintf("%.1f",100*sm$r.squared)`%** of sample outcome variance; adjusted R² is **`r f(sm$adj.r.squared)`**. This is an in-sample fit result, not an estimate of validated predictive performance.
+
+## Coefficients and hypothesis decisions
+
+```{r regression-coefficients, results='asis'}
+std_beta <- cf[-1,1]*sapply(dat[-1],sd)/sd(dat$Q37_r)
+coef_table <- data.frame(
+  Term=c("Intercept","H5a: Confidentiality","H5b: Prompt processing", "H5c: Services meet needs","H5d: Simple applications"),
+  B=f(cf[,1]),SE=f(cf[,2]),t=f(cf[,3]),p=pf(cf[,4]),
+  `95% CI for B`=paste0("[",f(ci[,1]),", ",f(ci[,2]),"]"),
+  `Standardized beta`=c("—",f(std_beta)),check.names=FALSE)
+knitr::kable(coef_table,row.names=FALSE,
+  caption="One simultaneous OLS model; conventional standard errors and two-sided tests")
+```
+
+The estimated equation is:
+
+`Predicted Q37r = 1.347 + 0.188 × Q31 + 0.308 × Q32 + 0.294 × Q33 − 0.068 × Q34`
+
+| Hypothesis | Decision at unadjusted α = .05 | Interpretation holding the other predictors constant |
+| --- | --- | --- |
+| H5a | Supported: B = 0.188, p = .036 | A one-point higher confidentiality rating is associated with a 0.188-point higher overall rating. |
+| H5b | Supported: B = 0.308, p < .001 | A one-point higher processing-promptness rating is associated with a 0.308-point higher overall rating. |
+| H5c | Supported: B = 0.294, p < .001 | A one-point higher service-adequacy rating is associated with a 0.294-point higher overall rating. |
+| H5d | Not supported: B = −0.068, p = .390 | The predicted positive association is not established. The interval includes zero, so the negative estimate does not establish a harmful effect of simplicity. |
+
+Promptness has the largest standardized coefficient (β = `r f(std_beta[2])`), followed by needs fulfillment (β = `r f(std_beta[3])`) and confidentiality (β = `r f(std_beta[1])`). These are descriptive comparisons of partial associations, not formal tests that the coefficients differ. The intercept describes a prediction at zero on all predictors, which is outside the observed scales and has little substantive meaning.
+
+```{r coefficient-plot, echo=FALSE, fig.cap='Unstandardized slopes with unadjusted 95% confidence intervals; vertical line marks zero.'}
+par(mar=c(4,10,2,1))
+ys <- 4:1
+plot(cf[-1,1],ys,xlim=range(c(ci[-1,],0)),ylim=c(.5,4.5),yaxt="n",
+  xlab="Change in overall rating per one-point predictor increase",ylab="",
+  pch=19,col="#2463a2",cex=1.2)
+axis(2,at=ys,labels=c("Confidentiality","Promptness","Meets needs","Simplicity"),las=1)
+segments(ci[-1,1],ys,ci[-1,2],ys,col="#2463a2",lwd=2)
+abline(v=0,lty=2,col="gray50")
+```
+
+# Regression diagnostics and sensitivity checks
+
+## Residual form and model specification
+
+```{r diagnostic-plots, echo=FALSE, fig.height=6, fig.cap='OLS diagnostics: response-pattern row numbers are arbitrary and do not identify respondents.'}
+par(mfrow=c(2,2),mar=c(4,4,2,1))
+plot(fit,which=c(1,2,3,5),id.n=0,ask=FALSE)
+```
+
+```{r diagnostic-tests, results='asis'}
+sw <- shapiro.test(residuals(fit))
+# Studentized Breusch–Pagan/Koenker LM test: n*R2 from squared-residual regression.
+aux <- lm(I(residuals(fit)^2) ~ q31+q32+q33+q34,data=dat)
+bp <- nrow(dat)*summary(aux)$r.squared
+bp_p <- pchisq(bp,df=4,lower.tail=FALSE)
+# RESET-style check with squared fitted values.
+fv <- fitted(fit)
+aug <- lm(Q37_r ~ q31+q32+q33+q34+I(fv^2),data=dat)
+reset <- anova(fit,aug)
+reset_p <- reset[["Pr(>F)"]][2]
+vifs <- sapply(names(dat)[-1],function(v) {
+  others <- setdiff(names(dat)[-1],v)
+  1/(1-summary(lm(reformulate(others,response=v),data=dat))$r.squared)
+})
+cd <- cooks.distance(fit)
+h <- hatvalues(fit)
+knitr::kable(data.frame(
+  Check=c("Residual normality","Variance pattern","Squared-fitted-value specification check",
+    "Variance inflation factors","Maximum Cook's distance","Cook's D > 4/n","Maximum leverage"),
+  Result=c(paste0("Shapiro–Wilk W = ",f(sw$statistic),", p ",pf(sw$p.value)),
+    paste0("Koenker LM(4) = ",f(bp),", p ",pf(bp_p)),
+    paste0("F(1, 115) = ",f(reset$F[2]),", p ",pf(reset$`Pr(>F)`[2])),
+    paste0(f(min(vifs))," to ",f(max(vifs))),f(max(cd)),
+    paste0(sum(cd>4/nrow(dat))," of ",nrow(dat)," cases"),f(max(h)))),row.names=FALSE)
+knitr::kable(data.frame(Predictor=names(vifs),VIF=f(vifs)),row.names=FALSE)
+```
+
+The residual Q–Q plot and Shapiro–Wilk test indicate departures from normality (p < .001). The bounded, discrete outcome and a few large residuals warrant caution with small-sample normal-theory inference. The residual plots are used to assess curvature and unequal spread. The variance test (p `r pf(bp_p)`) and squared-fitted-value check (p `r pf(reset_p)`) do not detect those particular violations; neither establishes that the model is correctly specified. VIF values of `r f(min(vifs))`–`r f(max(vifs))` show no serious linear multicollinearity among these predictors.
+
+Independence is assessed from the sampling design, not from arbitrary row order. A Durbin–Watson calculation on frequency-expanded rows would not be meaningful because there is no known time sequence. The mail-survey design assumes independently sampled members, but household clustering and other dependence cannot be checked with the supplied model variables.
+
+## Robust standard errors and multiple testing
+
+```{r robust-inference, results='asis'}
+# HC3 covariance from the OLS design matrix; base R only.
+X <- model.matrix(fit)
+bread <- solve(crossprod(X))
+u <- residuals(fit)/(1-h)
+meat <- crossprod(X,X*as.numeric(u^2))
+Vhc3 <- bread %*% meat %*% bread
+se3 <- sqrt(diag(Vhc3))
+t3 <- coef(fit)/se3
+p3 <- 2*pt(-abs(t3),df=df.residual(fit))
+ci3 <- cbind(coef(fit)-qt(.975,df.residual(fit))*se3,
+             coef(fit)+qt(.975,df.residual(fit))*se3)
+holm <- p.adjust(cf[-1,4],method="holm")
+knitr::kable(data.frame(
+  Hypothesis=c("H5a","H5b","H5c","H5d"),B=f(cf[-1,1]),
+  `HC3 SE`=f(se3[-1]),`HC3 p`=pf(p3[-1]),
+  `HC3 95% CI`=paste0("[",f(ci3[-1,1]),", ",f(ci3[-1,2]),"]"),
+  `Holm-adjusted OLS p`=pf(holm),check.names=FALSE),row.names=FALSE)
+```
+
+HC3 changes standard errors while retaining the same fitted coefficients and sample. Using residual degrees of freedom for the robust t approximation, the nominal hypothesis decisions remain the same: H5a–H5c have positive, significant coefficients and H5d does not. HC3 protects inference against heteroskedasticity under the model's other assumptions; it does not correct ordinal measurement, dependence, omitted variables, or selection bias.
+
+The Holm check treats the four slope tests as one family. H5b and H5c remain significant, whereas H5a has adjusted p `r pf(holm[1])` and does not. Thus, **the confidentiality result is tentative when controlling familywise error**. Primary decisions above follow the course's conventional per-coefficient tests; the multiplicity qualification is retained rather than presenting all three supported hypotheses as equally strong.
+
+## Influence sensitivity
+
+Ten cases exceed the common Cook's D screening value of 4/n; the maximum Cook's D is `r f(max(cd))`. This threshold flags cases for review, not automatic deletion. All 121 valid cases remain in the main model.
+
+```{r influence-sensitivity, results='asis'}
+keep <- cd <= 4/nrow(dat)
+fit_sens <- lm(Q37_r ~ q31+q32+q33+q34,data=dat[keep,])
+cs <- summary(fit_sens)$coefficients
+knitr::kable(data.frame(
+  Predictor=c("Confidentiality","Promptness","Meets needs","Simplicity"),
+  `Full-sample B`=f(cf[-1,1]),`Sensitivity B`=f(cs[-1,1]),
+  `Sensitivity p`=pf(cs[-1,4]),check.names=FALSE),row.names=FALSE,
+  caption=paste0("Exploratory refit excluding all Cook's D > 4/n cases (n = ",sum(keep),")"))
+```
+
+This exploratory refit leaves the same three positive nominally significant slopes and the same nonsignificant simplicity result. The promptness coefficient changes in magnitude, so effect sizes should not be treated as fixed operational targets. Deleting cases based on fitted diagnostics can introduce selection bias; this refit is not the primary analysis and its p-values should not be interpreted as an independent confirmation.
+
+# Management implications and limitations
+
+1. **Review loan-processing timeliness.** Promptness has the largest standardized partial association in this sample. Examine actual turnaround time and member communications to identify where delays occur.
+2. **Investigate unmet financial needs.** Ask which products, limits, or service channels members feel are missing. Q33's positive association supports further investigation but does not identify a specific missing service.
+3. **Maintain confidentiality practices and communication.** Confidentiality is positively related to overall perceptions in the nominal and HC3 analyses, but the four-test adjustment weakens the statistical claim. Review concerns without inferring that a privacy breach has occurred.
+4. **Keep application simplicity under review.** Its nonsignificant partial coefficient does not show that simplicity is unimportant or that simplification would harm satisfaction. It may overlap with other perceptions or be measured imprecisely.
+
+The regression is an explanatory description of responding members' perceptions. It has not been validated for out-of-sample prediction. Common-method measurement, possible reverse causality, omitted service attributes, missing overall ratings, and nonresponse can affect the associations. A single ordinal outcome is only approximately continuous; an ordinal-regression sensitivity analysis was not performed. The 128-versus-123 record discrepancy should be reconciled before business decisions. Actual service interventions require operational evidence and follow-up evaluation.
+
+# Appendix
+
+## Analysis coverage
+
+| Required component | Location in this report |
+| --- | --- |
+| One regression for H5a–H5d | Q37r regressed simultaneously on Q31, Q32, Q33, and Q34 |
+| Code and output | Executable R chunks, model-fit and coefficient tables, figures, diagnostics |
+| Interpretation | Separate decisions for all four hypotheses, with measurement and inference limits |
+| GitHub publication | Repository and direct report links below |
+| Deliverables | QMD source and standalone HTML report |
+
+## Source materials
+
+- Canvas *Step 3: Summary of Data Analysis for H5a–H5d* and the submission page supplied with this request. The instructions specify one simultaneous multiple regression, code/output/interpretation, QMD and HTML, and GitHub Pages links in the Appendix.
+- Instructor-designated `Case 31 Data_efcu_4.sav`, from the previously supplied Case 31 materials ZIP.
+- *Case 31: Employees Federal Credit Union*, printed pp. 705–709; Q31–Q34 and Q37 are on p. 709.
+- [Instructor's Case 31 analysis demonstration](https://github.com/jaejungca/case31/blob/main/Jung_Jae_case31_analysis_present-all.qmd), H5a–H5d wording and Q37r/Q31–Q34 model mapping. The extra residence-control and cross-validation examples are not part of the required four-predictor model.
+
+## Optional private SAV verification
+
+The main report requires neither a separate SAV file nor `haven`. To check the embedded results privately, place the SAV file next to the QMD and enable the following block after installing `haven`. Do not upload respondent-level data to a public repository.
+
+```{r optional-sav-check, eval=FALSE}
+library(haven)
+x <- as.data.frame(read_sav("Case 31 Data_efcu_4.sav"))
+x[] <- lapply(x,as.numeric)
+x$overall <- ifelse(x$q37 %in% 1:5,6-x$q37,NA_real_)
+stopifnot(nrow(x)==128, ncol(x)==54)
+stopifnot(isTRUE(all.equal(x$overall,x$Q37_r,check.attributes=FALSE)))
+z <- x[c("overall","q31","q32","q33","q34")]
+z <- z[complete.cases(z),]
+stopifnot(nrow(z)==121)
+check_fit <- lm(overall ~ q31+q32+q33+q34,data=z)
+print(summary(check_fit))
+stopifnot(isTRUE(all.equal(unname(coef(check_fit)),unname(coef(fit)),tolerance=1e-10)))
+# Do not apply filter_$: retain both residence groups.
+```
+
+## GitHub repository and GitHub Pages
+
+This submission shares the existing Case 31 repository and has its own report filenames.
+
+- [GitHub Repository](https://github.com/erttbx/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6)
+- [GitHub Pages — H5a–H5d Report](https://erttbx.github.io/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6/Luo-Yujia-Case31-H5a-H5d.html)
+
+[![GitHub Repository](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCAxNDggMzAiPjxyZWN0IHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMTgxNzE3Ii8+PHRleHQgeD0iNzQiIHk9IjIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0id2hpdGUiPkdpdEh1YiBSZXBvc2l0b3J5PC90ZXh0Pjwvc3ZnPg==)](https://github.com/erttbx/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6)
+[![GitHub Pages](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCAxNDggMzAiPjxyZWN0IHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMjQ2M2ViIi8+PHRleHQgeD0iNzQiIHk9IjIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0id2hpdGUiPkdpdEh1YiBQYWdlczwvdGV4dD48L3N2Zz4=)](https://erttbx.github.io/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6/Luo-Yujia-Case31-H5a-H5d.html)
+
+## Reproduction
+
+Open `Luo-Yujia-Case31-H5a-H5d.qmd` in Positron and select **Render**, or run `quarto render Luo-Yujia-Case31-H5a-H5d.qmd`. The main analysis uses base R, standard R graphics, and knitr. Frequency inputs are embedded; Quarto embeds generated figures in the HTML. The final HTML is a scrolling report and opens without a separate assets folder.
