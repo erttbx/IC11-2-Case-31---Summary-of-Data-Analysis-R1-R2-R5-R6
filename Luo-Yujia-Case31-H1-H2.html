@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Yujia Luo" />
+  <meta name="dcterms.date" content="2026-11-29" />
+  <title>Case 31: Summary of Data Analysis for H1–H2</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {  background-color: #f8f8f8; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ef2929; } /* Alert */
+    code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #204a87; } /* Attribute */
+    code span.bn { color: #0000cf; } /* BaseN */
+    code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4e9a06; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #8f5902; font-style: italic; } /* Comment */
+    code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+    code span.dt { color: #204a87; } /* DataType */
+    code span.dv { color: #0000cf; } /* DecVal */
+    code span.er { color: #a40000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #0000cf; } /* Float */
+    code span.fu { color: #204a87; font-weight: bold; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+    code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+    code span.ot { color: #8f5902; } /* Other */
+    code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+    code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+    code span.ss { color: #4e9a06; } /* SpecialString */
+    code span.st { color: #4e9a06; } /* String */
+    code span.va { color: #000000; } /* Variable */
+    code span.vs { color: #4e9a06; } /* VerbatimString */
+    code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  :root{color-scheme:light;--ink:#223047;--blue:#2463a2}*{box-sizing:border-box}html{scroll-behavior:smooth}body{max-width:1080px;margin:0 auto;padding:48px 44px 80px;font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff}header{padding:14px 0 26px;border-bottom:4px solid var(--blue);margin-bottom:32px}header h1{font-size:36px;line-height:1.22;margin:0 0 10px}header .subtitle{font-size:21px;color:#52677c;margin:0}header .author,header .date{display:inline-block;margin:14px 22px 0 0;color:#617080}h1{font-size:28px;line-height:1.3;margin-top:52px;color:#193d60}h2{font-size:22px;line-height:1.4;margin-top:30px;color:#214e77}p{margin:14px 0}a{color:#1d62a6;text-decoration:none}a:hover{text-decoration:underline}#TOC{padding:18px 24px;background:#f3f7fb;border:1px solid #dfE7ef;border-radius:8px}#TOC>ul{margin:0}#TOC ul{line-height:1.65}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;margin:20px 0 28px}caption{font-weight:600;text-align:left;margin-bottom:10px;color:#344b60}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #dce3ea}th{background:#eaf0f7;color:#233e58}tr:nth-child(even) td{background:#f8fafc}pre{font-size:12.5px;line-height:1.55;background:#f5f7fa;padding:16px;border-radius:6px;overflow:auto}code{font-family:Consolas,monospace;font-size:.9em}details{margin:18px 0;border:1px solid #e0e6ec;border-radius:6px}summary{cursor:pointer;padding:9px 14px;background:#f6f8fb;color:#506178;font-size:14px}details pre{margin:0}img{max-width:100%}li{margin:4px 0}@media(max-width:700px){body{padding:24px 18px;font-size:16px}header h1{font-size:29px}table{font-size:12px;display:block;overflow-x:auto}th,td{padding:8px}}@media print{body{max-width:none;padding:0;font-size:11pt}#TOC{display:none}details{display:none}a{color:inherit}h1,h2{page-break-after:avoid}table{font-size:9pt}tr{break-inside:avoid}}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Case 31: Summary of Data Analysis for H1–H2</h1>
+<p class="subtitle">Employees Federal Credit Union</p>
+<p class="author">Yujia Luo</p>
+<p class="date">2026-11-29</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#purpose-and-principal-findings"
+id="toc-purpose-and-principal-findings">Purpose and principal
+findings</a></li>
+<li><a href="#data-and-analysis-decisions"
+id="toc-data-and-analysis-decisions">Data and analysis decisions</a>
+<ul>
+<li><a href="#coding-audit" id="toc-coding-audit">Coding audit</a></li>
+<li><a href="#embedded-inputs-for-reproduction"
+id="toc-embedded-inputs-for-reproduction">Embedded inputs for
+reproduction</a></li>
+</ul></li>
+<li><a href="#h1-awareness-and-adequacy-of-financial-services"
+id="toc-h1-awareness-and-adequacy-of-financial-services">H1: Awareness
+and adequacy of financial services</a>
+<ul>
+<li><a href="#hypothesis-and-descriptive-results"
+id="toc-hypothesis-and-descriptive-results">Hypothesis and descriptive
+results</a></li>
+<li><a href="#assumptions-and-omnibus-test"
+id="toc-assumptions-and-omnibus-test">Assumptions and omnibus
+test</a></li>
+<li><a href="#post-hoc-comparisons-and-decision"
+id="toc-post-hoc-comparisons-and-decision">Post-hoc comparisons and
+decision</a></li>
+</ul></li>
+<li><a href="#h2-paired-comparison-of-borrowing-rate-opinions"
+id="toc-h2-paired-comparison-of-borrowing-rate-opinions">H2: Paired
+comparison of borrowing-rate opinions</a>
+<ul>
+<li><a href="#hypothesis-and-descriptive-results-1"
+id="toc-hypothesis-and-descriptive-results-1">Hypothesis and descriptive
+results</a></li>
+<li><a href="#paired-t-test-assumptions-and-decision"
+id="toc-paired-t-test-assumptions-and-decision">Paired t-test,
+assumptions, and decision</a></li>
+<li><a href="#interpretation-of-scale-direction"
+id="toc-interpretation-of-scale-direction">Interpretation of scale
+direction</a></li>
+</ul></li>
+<li><a href="#conclusions-and-management-implications"
+id="toc-conclusions-and-management-implications">Conclusions and
+management implications</a></li>
+<li><a href="#appendix" id="toc-appendix">Appendix</a>
+<ul>
+<li><a href="#source-materials" id="toc-source-materials">Source
+materials</a></li>
+<li><a href="#optional-verification-against-the-original-sav-file"
+id="toc-optional-verification-against-the-original-sav-file">Optional
+verification against the original SAV file</a></li>
+<li><a href="#github-repository-and-github-pages"
+id="toc-github-repository-and-github-pages">GitHub repository and GitHub
+Pages</a></li>
+<li><a href="#reproduction" id="toc-reproduction">Reproduction</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="purpose-and-principal-findings">Purpose and principal
+findings</h1>
+<p>Employees Federal Credit Union (EFCU) wants to understand members’
+evaluations of its services and borrowing rates. This report tests the
+two assigned hypotheses using the designated cleaned Case 31 data.</p>
+<ul>
+<li><strong>H1:</strong> Regular share account awareness groups differ
+in perceived service adequacy. The one-way ANOVA is significant; the
+aware-and-used group gives lower adequacy ratings than each of the other
+two groups.</li>
+<li><strong>H2:</strong> The assigned paired comparison of Q8r and Q30
+does not detect a mean numerical difference. This finding does not
+establish equivalence or consistency between the two questions because
+their response anchors differ and their favorable directions are
+opposite.</li>
+</ul>
+<h1 id="data-and-analysis-decisions">Data and analysis decisions</h1>
+<p>The source is <strong><code>Case 31 Data_efcu_4.sav</code></strong>,
+recovered from the earlier instructor-materials ZIP supplied for Case
+31. It contains <strong>128 records and 53 variables</strong>. The
+stored <code>filter_$</code> indicator selects only members living
+outside headquarters; it is <strong>not applied</strong>, because H1 and
+H2 concern all responding members. No survey weights are used. The
+narrative’s 123 usable questionnaires differ from the supplied file’s
+128 rows; all supplied rows are retained rather than removing
+unidentified cases.</p>
+<p>H1 has 128 valid observations. H2 uses 107 complete pairs and
+excludes 21 records with no valid Q8r rating. Both tests use α = .05;
+the paired test is two-sided. Five-point ratings are treated as
+approximately interval, as required by the course methods. The survey
+describes random sampling, but independence and nonresponse bias cannot
+be established from these variables alone.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Hypothesis</th>
+<th>Variables</th>
+<th>Assigned method</th>
+<th>Why the method fits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H1</td>
+<td>Q13 awareness group; Q33 service adequacy</td>
+<td>One-way ANOVA</td>
+<td>One categorical predictor with three independent groups and one
+numeric rating outcome</td>
+</tr>
+<tr class="even">
+<td>H2</td>
+<td>Q8r borrowing-rate rating; Q30 agreement that CU rates are
+lower</td>
+<td>Paired-samples t-test</td>
+<td>Each respondent supplies both ratings; the test analyzes
+within-person differences</td>
+</tr>
+</tbody>
+</table>
+<h2 id="coding-audit">Coding audit</h2>
+<p><strong>H1:</strong> The questionnaire defines original Q13 as 1 =
+aware and have used, 2 = aware but have not used, and 3 = unaware. The
+SAV file also contains an unlabeled <code>q13_r</code> equal to
+<code>4 - q13</code>. This report uses the <strong>original Q13 and the
+questionnaire labels</strong> so the identities of the groups are
+explicit. Using the reversed variable as a factor yields identical ANOVA
+statistics and pairwise comparisons, with groups renumbered. Q33 runs
+from 1 = strongly disagree to 5 = strongly agree with “The Credit
+Union’s current financial services meet the needs of the members.”</p>
+<p><strong>H2:</strong> The saved <strong><code>Q8_r</code></strong>
+(called Q8r in the assignment) runs from 1 = very low to 5 = very high
+borrowing rates; for valid original Q8 responses it equals
+<code>6 - q8</code>. Q30 runs from 1 = strongly disagree to 5 = strongly
+agree that CU loan rates are lower than those of other institutions. A
+high Q8r score indicates <strong>higher perceived rates</strong>,
+whereas a high Q30 score indicates <strong>agreement with lower relative
+rates</strong>. The assigned test is reported exactly on those scores. A
+separately labeled sensitivity check aligns the favorable direction of
+the first item and does not replace the assigned test.</p>
+<h2 id="embedded-inputs-for-reproduction">Embedded inputs for
+reproduction</h2>
+<p>The QMD embeds frequency counts extracted directly from the SAV file.
+The H1 table contains Q13 × Q33 counts. The H2 table contains the joint
+Q8r × Q30 counts <strong>among complete pairs</strong>, preserving the
+within-person relationship required for a paired test. Expanding these
+cells reproduces the analyses without exposing respondent records or
+requiring a separate data folder. Expanded rows represent frequency
+cells, not identifiable original respondents; their ordering has no
+substantive meaning. These inputs cannot support analyses involving
+other variables.</p>
+<details><summary>Show R code</summary><div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>h1_counts <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">text =</span> <span class="st">&quot;q13,q33,n</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">1,2,3</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">1,3,6</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">1,4,4</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">2,3,12</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">2,4,17</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">2,5,3</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="st">3,2,4</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="st">3,3,27</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="st">3,4,48</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="st">3,5,4&quot;</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>h2_counts <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">text =</span> <span class="st">&quot;Q8_r,q30,n</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="st">1,2,1</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="st">2,1,1</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="st">2,2,1</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="st">2,3,1</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="st">2,4,10</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="st">2,5,4</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="st">3,2,9</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="st">3,3,33</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="st">3,4,17</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="st">4,1,1</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="st">4,2,12</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="st">4,3,10</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="st">4,4,2</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="st">4,5,1</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="st">5,1,2</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="st">5,2,2&quot;</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>h1 <span class="ot">&lt;-</span> h1_counts[<span class="fu">rep</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(h1_counts)), h1_counts<span class="sc">$</span>n), <span class="fu">c</span>(<span class="st">&quot;q13&quot;</span>,<span class="st">&quot;q33&quot;</span>)]</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>h1<span class="sc">$</span>awareness <span class="ot">&lt;-</span> <span class="fu">factor</span>(h1<span class="sc">$</span>q13, <span class="at">levels=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels=</span><span class="fu">c</span>(<span class="st">&quot;Aware and used&quot;</span>, <span class="st">&quot;Aware, not used&quot;</span>, <span class="st">&quot;Unaware&quot;</span>))</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>h2 <span class="ot">&lt;-</span> h2_counts[<span class="fu">rep</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(h2_counts)), h2_counts<span class="sc">$</span>n), <span class="fu">c</span>(<span class="st">&quot;Q8_r&quot;</span>,<span class="st">&quot;q30&quot;</span>)]</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(h1)<span class="sc">==</span><span class="dv">128</span>, <span class="fu">nrow</span>(h2)<span class="sc">==</span><span class="dv">107</span>)</span></code></pre></div></details>
+<h1 id="h1-awareness-and-adequacy-of-financial-services">H1: Awareness
+and adequacy of financial services</h1>
+<h2 id="hypothesis-and-descriptive-results">Hypothesis and descriptive
+results</h2>
+<p><strong>Assigned H1:</strong> Members’ awareness of regular share
+accounts will influence their opinions on how well the current financial
+services meet their needs.</p>
+<p>The statistical null is that all three population Q33 means are
+equal. The alternative is that at least one mean differs. Because the
+data are observational, “influence” is tested as an
+<strong>association</strong>, not a causal effect. Q13 is a factor;
+treating its codes as a continuous predictor would test a different
+model.</p>
+<details><summary>Show R code</summary><div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">split</span>(h1<span class="sc">$</span>q33,h1<span class="sc">$</span>awareness)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>desc <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind,<span class="fu">lapply</span>(<span class="fu">names</span>(groups),<span class="cf">function</span>(nm) {</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> groups[[nm]]; se <span class="ot">&lt;-</span> <span class="fu">sd</span>(z)<span class="sc">/</span><span class="fu">sqrt</span>(<span class="fu">length</span>(z)); ci <span class="ot">&lt;-</span> <span class="fu">mean</span>(z)<span class="sc">+</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>)<span class="sc">*</span><span class="fu">qt</span>(.<span class="dv">975</span>,<span class="fu">length</span>(z)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">*</span>se</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Group=</span>nm,<span class="at">N=</span><span class="fu">length</span>(z),<span class="at">Mean=</span><span class="fu">f</span>(<span class="fu">mean</span>(z)),<span class="at">SD=</span><span class="fu">f</span>(<span class="fu">sd</span>(z)),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">95% CI for mean</span><span class="st">`</span><span class="ot">=</span><span class="fu">paste0</span>(<span class="st">&quot;[&quot;</span>,<span class="fu">f</span>(ci[<span class="dv">1</span>]),<span class="st">&quot;, &quot;</span>,<span class="fu">f</span>(ci[<span class="dv">2</span>]),<span class="st">&quot;]&quot;</span>),<span class="at">check.names=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(desc, <span class="at">row.names=</span><span class="cn">FALSE</span>,<span class="at">caption=</span><span class="st">&quot;Q33 adequacy ratings by original Q13 awareness group&quot;</span>)</span></code></pre></div></details>
+<table>
+<caption>Q33 adequacy ratings by original Q13 awareness group</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Group</th>
+<th style="text-align: right;">N</th>
+<th style="text-align: left;">Mean</th>
+<th style="text-align: left;">SD</th>
+<th style="text-align: left;">95% CI for mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Aware and used</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: left;">3.077</td>
+<td style="text-align: left;">0.760</td>
+<td style="text-align: left;">[2.618, 3.536]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Aware, not used</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: left;">3.719</td>
+<td style="text-align: left;">0.634</td>
+<td style="text-align: left;">[3.490, 3.947]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Unaware</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: left;">3.627</td>
+<td style="text-align: left;">0.657</td>
+<td style="text-align: left;">[3.483, 3.770]</td>
+</tr>
+</tbody>
+</table>
+<p>The aware-and-used group has the lowest mean (3.077); the
+aware-but-not-used and unaware groups have means of 3.719 and 3.627.
+These are group averages on a five-point scale; they do not establish
+that every member in a group holds the same opinion. The used group is
+small (n = 13), which limits precision.</p>
+<h2 id="assumptions-and-omnibus-test">Assumptions and omnibus test</h2>
+<p>A residual normality check and a median-centered Levene test
+(Brown–Forsythe form) assess the model. The variance test is correctly
+grouped by <strong>Q13</strong>, the predictor in H1. The course
+demonstration contains a variance-test line using Q15r; that unrelated
+grouping is not used here.</p>
+<details><summary>Show R code</summary><div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">aov</span>(q33 <span class="sc">~</span> awareness,<span class="at">data=</span>h1)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit)[[<span class="dv">1</span>]]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ssb <span class="ot">&lt;-</span> a[<span class="dv">1</span>,<span class="st">&quot;Sum Sq&quot;</span>]; sse <span class="ot">&lt;-</span> a[<span class="dv">2</span>,<span class="st">&quot;Sum Sq&quot;</span>]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>eta2 <span class="ot">&lt;-</span> ssb<span class="sc">/</span>(ssb<span class="sc">+</span>sse)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>omega2 <span class="ot">&lt;-</span> (ssb<span class="sc">-</span>a[<span class="dv">1</span>,<span class="st">&quot;Df&quot;</span>]<span class="sc">*</span>a[<span class="dv">2</span>,<span class="st">&quot;Mean Sq&quot;</span>])<span class="sc">/</span>(ssb<span class="sc">+</span>sse<span class="sc">+</span>a[<span class="dv">2</span>,<span class="st">&quot;Mean Sq&quot;</span>])</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>h1<span class="sc">$</span>absdev <span class="ot">&lt;-</span> <span class="fu">abs</span>(h1<span class="sc">$</span>q33<span class="sc">-</span><span class="fu">ave</span>(h1<span class="sc">$</span>q33,h1<span class="sc">$</span>awareness,<span class="at">FUN=</span>median))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>bf <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">aov</span>(absdev <span class="sc">~</span> awareness,<span class="at">data=</span>h1))[[<span class="dv">1</span>]]</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>sw <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(fit))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>kw <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(q33 <span class="sc">~</span> awareness,<span class="at">data=</span>h1)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>welch <span class="ot">&lt;-</span> <span class="fu">oneway.test</span>(q33 <span class="sc">~</span> awareness,<span class="at">data=</span>h1,<span class="at">var.equal=</span><span class="cn">FALSE</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">Test=</span><span class="fu">c</span>(<span class="st">&quot;Residual Shapiro–Wilk&quot;</span>,<span class="st">&quot;Median-centered Levene&quot;</span>,<span class="st">&quot;One-way ANOVA&quot;</span>, <span class="st">&quot;Welch ANOVA&quot;</span>, <span class="st">&quot;Kruskal–Wallis&quot;</span>),</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">Statistic=</span><span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">&quot;W = &quot;</span>,<span class="fu">f</span>(sw<span class="sc">$</span>statistic)),<span class="fu">paste0</span>(<span class="st">&quot;F(2, 125) = &quot;</span>,<span class="fu">f</span>(bf[<span class="dv">1</span>,<span class="st">&quot;F value&quot;</span>])),</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;F(2, 125) = &quot;</span>,<span class="fu">f</span>(a[<span class="dv">1</span>,<span class="st">&quot;F value&quot;</span>])),</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;F(2, &quot;</span>,<span class="fu">f</span>(welch<span class="sc">$</span>parameter[<span class="dv">2</span>]),<span class="st">&quot;) = &quot;</span>,<span class="fu">f</span>(welch<span class="sc">$</span>statistic)),</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;H(2) = &quot;</span>,<span class="fu">f</span>(kw<span class="sc">$</span>statistic))),</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">p=</span><span class="fu">c</span>(<span class="fu">pf</span>(sw<span class="sc">$</span>p.value),<span class="fu">pf</span>(bf[<span class="dv">1</span>,<span class="st">&quot;Pr(&gt;F)&quot;</span>]),<span class="fu">pf</span>(a[<span class="dv">1</span>,<span class="st">&quot;Pr(&gt;F)&quot;</span>]),<span class="fu">pf</span>(welch<span class="sc">$</span>p.value),<span class="fu">pf</span>(kw<span class="sc">$</span>p.value)))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(out,<span class="at">row.names=</span><span class="cn">FALSE</span>)</span></code></pre></div></details>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test</th>
+<th style="text-align: left;">Statistic</th>
+<th style="text-align: left;">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Residual Shapiro–Wilk</td>
+<td style="text-align: left;">W = 0.878</td>
+<td style="text-align: left;">&lt; .001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Median-centered Levene</td>
+<td style="text-align: left;">F(2, 125) = 0.087</td>
+<td style="text-align: left;">= 0.917</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">One-way ANOVA</td>
+<td style="text-align: left;">F(2, 125) = 4.631</td>
+<td style="text-align: left;">= 0.011</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Welch ANOVA</td>
+<td style="text-align: left;">F(2, 29.729) = 3.617</td>
+<td style="text-align: left;">= 0.039</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Kruskal–Wallis</td>
+<td style="text-align: left;">H(2) = 7.110</td>
+<td style="text-align: left;">= 0.029</td>
+</tr>
+</tbody>
+</table>
+<details><summary>Show R code</summary><div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">Source=</span><span class="fu">c</span>(<span class="st">&quot;Between groups&quot;</span>,<span class="st">&quot;Within groups&quot;</span>,<span class="st">&quot;Total&quot;</span>),</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">SS=</span><span class="fu">f</span>(<span class="fu">c</span>(ssb,sse,ssb<span class="sc">+</span>sse)),<span class="at">df=</span><span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">125</span>,<span class="dv">127</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">MS=</span><span class="fu">c</span>(<span class="fu">f</span>(a[<span class="dv">1</span>,<span class="st">&quot;Mean Sq&quot;</span>]),<span class="fu">f</span>(a[<span class="dv">2</span>,<span class="st">&quot;Mean Sq&quot;</span>]),<span class="st">&quot;—&quot;</span>)),<span class="at">row.names=</span><span class="cn">FALSE</span>,<span class="at">caption=</span><span class="st">&quot;ANOVA sums of squares&quot;</span>)</span></code></pre></div></details>
+<table>
+<caption>ANOVA sums of squares</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Source</th>
+<th style="text-align: left;">SS</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: left;">MS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Between groups</td>
+<td style="text-align: left;">4.061</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">2.031</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Within groups</td>
+<td style="text-align: left;">54.814</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: left;">0.439</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total</td>
+<td style="text-align: left;">58.875</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: left;">—</td>
+</tr>
+</tbody>
+</table>
+<p>The residual normality test is significant (p &lt; .001), which is
+unsurprising for a bounded item with few categories. The Levene result
+(p = 0.917) supplies no evidence of unequal group variances; it does not
+prove that variances are identical. The assigned ANOVA finds a group
+difference, <strong>F(2, 125) = 4.631, p = 0.011</strong>. Reject the
+equal-means null. The effect sizes are <strong>η² = 0.069</strong> and
+<strong>ω² = 0.054</strong>; approximately 6.9% of sample variation in
+Q33 lies between the awareness groups.</p>
+<p>Welch ANOVA provides an unequal-variance check, and Kruskal–Wallis
+provides a rank-based sensitivity check. The latter is significant (p =
+0.029). It tests group rank/distribution differences; interpreting it
+strictly as a median test requires similarly shaped distributions.</p>
+<h2 id="post-hoc-comparisons-and-decision">Post-hoc comparisons and
+decision</h2>
+<details><summary>Show R code</summary><div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>tk <span class="ot">&lt;-</span> <span class="fu">TukeyHSD</span>(fit)<span class="sc">$</span>awareness</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">Comparison=</span><span class="fu">rownames</span>(tk),<span class="at">Difference=</span><span class="fu">f</span>(tk[,<span class="st">&quot;diff&quot;</span>]),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">95% simultaneous CI</span><span class="st">`</span><span class="ot">=</span><span class="fu">paste0</span>(<span class="st">&quot;[&quot;</span>,<span class="fu">f</span>(tk[,<span class="st">&quot;lwr&quot;</span>]),<span class="st">&quot;, &quot;</span>,<span class="fu">f</span>(tk[,<span class="st">&quot;upr&quot;</span>]),<span class="st">&quot;]&quot;</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Tukey adjusted p</span><span class="st">`</span><span class="ot">=</span><span class="fu">pf</span>(tk[,<span class="st">&quot;p adj&quot;</span>]),<span class="at">check.names=</span><span class="cn">FALSE</span>),<span class="at">row.names=</span><span class="cn">FALSE</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption=</span><span class="st">&quot;Tukey comparisons: first named group minus second named group&quot;</span>)</span></code></pre></div></details>
+<table>
+<caption>Tukey comparisons: first named group minus second named
+group</caption>
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 13%" />
+<col style="width: 25%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Comparison</th>
+<th style="text-align: left;">Difference</th>
+<th style="text-align: left;">95% simultaneous CI</th>
+<th style="text-align: left;">Tukey adjusted p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Aware, not used-Aware and used</td>
+<td style="text-align: left;">0.642</td>
+<td style="text-align: left;">[0.125, 1.158]</td>
+<td style="text-align: left;">= 0.011</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Unaware-Aware and used</td>
+<td style="text-align: left;">0.550</td>
+<td style="text-align: left;">[0.081, 1.018]</td>
+<td style="text-align: left;">= 0.017</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Unaware-Aware, not used</td>
+<td style="text-align: left;">-0.092</td>
+<td style="text-align: left;">[-0.419, 0.235]</td>
+<td style="text-align: left;">= 0.782</td>
+</tr>
+</tbody>
+</table>
+<p>Aware-but-not-used members rate adequacy <strong>0.642 points
+higher</strong> than aware-and-used members (Tukey-adjusted p = .011).
+Unaware members rate adequacy <strong>0.550 points higher</strong> than
+aware-and-used members (adjusted p = .017). The remaining comparison is
+not significant (adjusted p = .782). Tukey confidence intervals and
+p-values adjust for the three pairwise comparisons.</p>
+<p><strong>H1 receives statistical support as an association.</strong>
+Members who have used regular share accounts report less favorable
+service adequacy than the other two groups. EFCU should investigate
+which needs users consider unmet, for example by asking about account
+features, fees, and service access. These survey results do not identify
+the cause of their lower ratings or justify assuming that awareness
+campaigns alone will improve satisfaction.</p>
+<h1 id="h2-paired-comparison-of-borrowing-rate-opinions">H2: Paired
+comparison of borrowing-rate opinions</h1>
+<h2 id="hypothesis-and-descriptive-results-1">Hypothesis and descriptive
+results</h2>
+<p><strong>Assigned H2:</strong> Members will not differ in their
+opinion on CU’s loan rate (Q8r) and their agreement that CU’s loan rate
+is lower than competitors’ (Q30).</p>
+<p>Let D = Q8r − Q30. The conventional paired t-test uses H₀: μD = 0 and
+Hₐ: μD ≠ 0. The assignment’s “no difference” prediction corresponds to
+this null; failing to reject it is not proof of equality.</p>
+<details><summary>Show R code</summary><div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> h2<span class="sc">$</span>Q8_r<span class="sc">-</span>h2<span class="sc">$</span>q30</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>paired <span class="ot">&lt;-</span> <span class="fu">t.test</span>(h2<span class="sc">$</span>Q8_r,h2<span class="sc">$</span>q30,<span class="at">paired=</span><span class="cn">TRUE</span>,<span class="at">alternative=</span><span class="st">&quot;two.sided&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>dz <span class="ot">&lt;-</span> <span class="fu">mean</span>(d)<span class="sc">/</span><span class="fu">sd</span>(d)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">Measure=</span><span class="fu">c</span>(<span class="st">&quot;Q8r: perceived borrowing rates&quot;</span>, <span class="st">&quot;Q30: CU rates lower than competitors&quot;</span>, <span class="st">&quot;Within-person difference: Q8r − Q30&quot;</span>),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">N=</span><span class="dv">107</span>,<span class="at">Mean=</span><span class="fu">f</span>(<span class="fu">c</span>(<span class="fu">mean</span>(h2<span class="sc">$</span>Q8_r),<span class="fu">mean</span>(h2<span class="sc">$</span>q30),<span class="fu">mean</span>(d))),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">SD=</span><span class="fu">f</span>(<span class="fu">c</span>(<span class="fu">sd</span>(h2<span class="sc">$</span>Q8_r),<span class="fu">sd</span>(h2<span class="sc">$</span>q30),<span class="fu">sd</span>(d)))),<span class="at">row.names=</span><span class="cn">FALSE</span>)</span></code></pre></div></details>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Measure</th>
+<th style="text-align: right;">N</th>
+<th style="text-align: left;">Mean</th>
+<th style="text-align: left;">SD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Q8r: perceived borrowing rates</td>
+<td style="text-align: right;">107</td>
+<td style="text-align: left;">3.140</td>
+<td style="text-align: left;">0.758</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q30: CU rates lower than competitors</td>
+<td style="text-align: right;">107</td>
+<td style="text-align: left;">3.056</td>
+<td style="text-align: left;">0.920</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Within-person difference: Q8r − Q30</td>
+<td style="text-align: right;">107</td>
+<td style="text-align: left;">0.084</td>
+<td style="text-align: left;">1.448</td>
+</tr>
+</tbody>
+</table>
+<p>All descriptive statistics above use the <strong>same 107
+respondents</strong>. Calculating the Q30 mean from all 128 records
+would change the comparison sample and would not describe the paired
+test.</p>
+<h2 id="paired-t-test-assumptions-and-decision">Paired t-test,
+assumptions, and decision</h2>
+<details><summary>Show R code</summary><div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>sw_d <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(d)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>wr <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(d,<span class="at">mu=</span><span class="dv">0</span>,<span class="at">exact=</span><span class="cn">FALSE</span>,<span class="at">correct=</span><span class="cn">TRUE</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Evidence=</span><span class="fu">c</span>(<span class="st">&quot;Paired t-test&quot;</span>, <span class="st">&quot;Mean difference&quot;</span>, <span class="st">&quot;95% CI for mean difference&quot;</span>, <span class="st">&quot;Cohen&#39;s dz&quot;</span>, <span class="st">&quot;Shapiro–Wilk on differences&quot;</span>, <span class="st">&quot;Wilcoxon signed-rank sensitivity&quot;</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Result=</span><span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">&quot;t(106) = &quot;</span>,<span class="fu">f</span>(paired<span class="sc">$</span>statistic),<span class="st">&quot;, p &quot;</span>,<span class="fu">pf</span>(paired<span class="sc">$</span>p.value)),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">f</span>(<span class="fu">mean</span>(d)),<span class="fu">paste0</span>(<span class="st">&quot;[&quot;</span>,<span class="fu">f</span>(paired<span class="sc">$</span>conf.int[<span class="dv">1</span>]),<span class="st">&quot;, &quot;</span>,<span class="fu">f</span>(paired<span class="sc">$</span>conf.int[<span class="dv">2</span>]),<span class="st">&quot;]&quot;</span>),<span class="fu">f</span>(dz),</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;W = &quot;</span>,<span class="fu">f</span>(sw_d<span class="sc">$</span>statistic),<span class="st">&quot;, p &quot;</span>,<span class="fu">pf</span>(sw_d<span class="sc">$</span>p.value)),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;V = &quot;</span>,<span class="fu">f</span>(wr<span class="sc">$</span>statistic),<span class="st">&quot;, p &quot;</span>,<span class="fu">pf</span>(wr<span class="sc">$</span>p.value)))),<span class="at">row.names=</span><span class="cn">FALSE</span>)</span></code></pre></div></details>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Evidence</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Paired t-test</td>
+<td style="text-align: left;">t(106) = 0.601, p = 0.549</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mean difference</td>
+<td style="text-align: left;">0.084</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">95% CI for mean difference</td>
+<td style="text-align: left;">[-0.193, 0.362]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cohen’s dz</td>
+<td style="text-align: left;">0.058</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Shapiro–Wilk on differences</td>
+<td style="text-align: left;">W = 0.952, p &lt; .001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wilcoxon signed-rank sensitivity</td>
+<td style="text-align: left;">V = 1367.000, p = 0.603</td>
+</tr>
+</tbody>
+</table>
+<p>The assigned test gives <strong>t(106) = 0.601, p = .549</strong>,
+with a mean difference of <strong>0.084</strong>, 95% CI
+<strong>[−0.193, 0.362]</strong>, and Cohen’s dz =
+<strong>0.058</strong>. At α = .05, <strong>fail to reject H₀</strong>.
+There is insufficient evidence of a numerical mean difference on the
+assigned scoring. H2 is consistent with this test result, but is
+<strong>not established as an equivalence claim</strong>. Equivalence
+testing would require a justified, prespecified tolerance for a
+practically unimportant difference.</p>
+<p>The relevant normality assumption concerns the
+<strong>differences</strong>, not each item separately. The Shapiro–Wilk
+test detects nonnormal differences (p &lt; .001); the data are discrete
+and bounded, and 107 complete pairs provide some protection for the
+mean-based approximation. The Wilcoxon signed-rank sensitivity test,
+using its asymptotic form with ties and continuity correction, is also
+nonsignificant (p = 0.603). It is not a test of mean equality and has
+additional symmetry assumptions for a location-shift interpretation.
+Neither analysis resolves the conceptual difference between the
+questions.</p>
+<h2 id="interpretation-of-scale-direction">Interpretation of scale
+direction</h2>
+<p>High Q8r and high Q30 ratings have opposite substantive meanings.
+Their paired Pearson correlation is <strong>-0.485</strong>: members who
+perceive higher borrowing rates tend to agree less that EFCU rates are
+lower than competitors’. That negative relationship is substantively
+plausible. Similar raw-score averages cannot establish that members
+answered consistently or view the items as interchangeable.</p>
+<p>As an <strong>exploratory scoring sensitivity check</strong>, let
+favorable-rate Q8 = 6 − Q8r, so higher values indicate lower perceived
+rates. Compare it with Q30 on the same complete pairs:</p>
+<details><summary>Show R code</summary><div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>aligned <span class="ot">&lt;-</span> <span class="fu">t.test</span>(<span class="dv">6</span><span class="sc">-</span>h2<span class="sc">$</span>Q8_r,h2<span class="sc">$</span>q30,<span class="at">paired=</span><span class="cn">TRUE</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Favorable Q8 mean</span><span class="st">`</span><span class="ot">=</span><span class="fu">f</span>(<span class="fu">mean</span>(<span class="dv">6</span><span class="sc">-</span>h2<span class="sc">$</span>Q8_r)),<span class="st">`</span><span class="at">Q30 mean</span><span class="st">`</span><span class="ot">=</span><span class="fu">f</span>(<span class="fu">mean</span>(h2<span class="sc">$</span>q30)),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Mean difference</span><span class="st">`</span><span class="ot">=</span><span class="fu">f</span>(<span class="fu">unname</span>(aligned<span class="sc">$</span>estimate)),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">95% CI</span><span class="st">`</span><span class="ot">=</span><span class="fu">paste0</span>(<span class="st">&quot;[&quot;</span>,<span class="fu">f</span>(aligned<span class="sc">$</span>conf.int[<span class="dv">1</span>]),<span class="st">&quot;, &quot;</span>,<span class="fu">f</span>(aligned<span class="sc">$</span>conf.int[<span class="dv">2</span>]),<span class="st">&quot;]&quot;</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">t=</span><span class="fu">f</span>(aligned<span class="sc">$</span>statistic),<span class="at">df=</span><span class="dv">106</span>,<span class="at">p=</span><span class="fu">pf</span>(aligned<span class="sc">$</span>p.value),<span class="at">check.names=</span><span class="cn">FALSE</span>),<span class="at">row.names=</span><span class="cn">FALSE</span>)</span></code></pre></div></details>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 11%" />
+<col style="width: 20%" />
+<col style="width: 21%" />
+<col style="width: 8%" />
+<col style="width: 5%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Favorable Q8 mean</th>
+<th style="text-align: left;">Q30 mean</th>
+<th style="text-align: left;">Mean difference</th>
+<th style="text-align: left;">95% CI</th>
+<th style="text-align: left;">t</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: left;">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2.860</td>
+<td style="text-align: left;">3.056</td>
+<td style="text-align: left;">-0.196</td>
+<td style="text-align: left;">[-0.362, -0.031]</td>
+<td style="text-align: left;">-2.353</td>
+<td style="text-align: right;">106</td>
+<td style="text-align: left;">= 0.020</td>
+</tr>
+</tbody>
+</table>
+<p>This aligned-direction check yields p = .020. It shows that the
+statistical conclusion depends on scoring direction. It does <strong>not
+replace the assigned Q8r − Q30 result</strong>, and aligning direction
+does not give the two questions identical anchors: one asks about the
+rate level and the other explicitly compares competitors. EFCU should
+use direct rate comparisons and follow-up questions before drawing
+pricing conclusions.</p>
+<h1 id="conclusions-and-management-implications">Conclusions and
+management implications</h1>
+<ol type="1">
+<li><strong>Investigate service adequacy among regular share account
+users.</strong> Their mean adequacy rating is lower than both other
+groups. Ask about the specific unmet needs and verify service coding
+before selecting members for follow-up.</li>
+<li><strong>Treat the H2 finding narrowly.</strong> The assigned test
+detects no average numerical gap, but does not demonstrate equivalent
+perceptions, logical consistency, or pricing competitiveness.</li>
+<li><strong>Validate with operational evidence.</strong> Compare actual
+rates and fees with competitor products and combine this with survey
+follow-up. Cross-sectional perceptions alone cannot show why members
+borrow elsewhere.</li>
+</ol>
+<p>The main limitations are the small H1 user group, ordinal response
+scales, nonnormal residuals/differences, the 21 missing H2 pairs,
+possible nonresponse bias, and the discrepancy between the narrative and
+supplied record counts. Complete-case H2 results may be biased if
+members without a rate opinion differ systematically. H1 and H2 are
+treated as separate assigned analyses; no adjustment is applied across
+them. H1 post-hoc comparisons use Tukey familywise adjustment.
+Sensitivity analyses are exploratory and do not remove the original
+measurement limitations.</p>
+<h1 id="appendix">Appendix</h1>
+<h2 id="source-materials">Source materials</h2>
+<ul>
+<li>Canvas <em>Step 3-2: Summary of Data Analysis for H1–H2</em> and its
+submission page, supplied with this request. Required deliverables: QMD
+and HTML; publication through GitHub Pages; repository and Pages links
+under Appendix.</li>
+<li><em>Case 31: Employees Federal Credit Union</em>, printed
+pp. 705–709. Q8 appears on p. 707; Q13 and Q30 on p. 708; Q33 on
+p. 709.</li>
+<li>Instructor-supplied <code>Case 31 Data_efcu_4.sav</code>, contained
+in the previously supplied Case 31 materials ZIP.</li>
+<li><em>IC–M08–Data Analysis Table–Research
+Questions–Case31–Assignment</em>: H1 and H2 wording and test
+mappings.</li>
+<li><a
+href="https://github.com/jaejungca/case31/blob/main/Jung_Jae_case31_analysis_present-all.qmd">Instructor’s
+Case 31 analysis demonstration</a>, consulted for variable mapping and
+the H1 workflow. Calculations in this report use the supplied SAV file
+and the explicitly documented coding.</li>
+</ul>
+<h2 id="optional-verification-against-the-original-sav-file">Optional
+verification against the original SAV file</h2>
+<p>This disabled block is for private verification only; the main report
+uses embedded frequency counts and base R. The optional block requires
+<code>haven</code>. Keep respondent records out of a public
+repository.</p>
+<details><summary>Show R code</summary><div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(haven)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">read_sav</span>(<span class="st">&quot;Case 31 Data_efcu_4.sav&quot;</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>x[] <span class="ot">&lt;-</span> <span class="fu">lapply</span>(x,as.numeric)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(x)<span class="sc">==</span><span class="dv">128</span>, <span class="fu">ncol</span>(x)<span class="sc">==</span><span class="dv">53</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(x<span class="sc">$</span>q13_r <span class="sc">==</span> <span class="dv">4</span><span class="sc">-</span>x<span class="sc">$</span>q13))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>awareness <span class="ot">&lt;-</span> <span class="fu">factor</span>(x<span class="sc">$</span>q13,<span class="at">levels=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels=</span><span class="fu">c</span>(<span class="st">&quot;Aware and used&quot;</span>,<span class="st">&quot;Aware, not used&quot;</span>,<span class="st">&quot;Unaware&quot;</span>))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(<span class="fu">aov</span>(q33 <span class="sc">~</span> awareness,<span class="at">data=</span>x)))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>valid <span class="ot">&lt;-</span> <span class="fu">complete.cases</span>(x[<span class="fu">c</span>(<span class="st">&quot;Q8_r&quot;</span>,<span class="st">&quot;q30&quot;</span>)]) <span class="sc">&amp;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  x<span class="sc">$</span>Q8_r <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span> <span class="sc">&amp;</span> x<span class="sc">$</span>q30 <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(valid)<span class="sc">==</span><span class="dv">107</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">t.test</span>(x<span class="sc">$</span>Q8_r[valid],x<span class="sc">$</span>q30[valid],<span class="at">paired=</span><span class="cn">TRUE</span>))</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Do not apply filter_$: both hypotheses concern all respondents.</span></span></code></pre></div></details>
+<h2 id="github-repository-and-github-pages">GitHub repository and GitHub
+Pages</h2>
+<p>This report uses the existing Case 31 repository, with separate
+filenames for this H1–H2 submission.</p>
+<ul>
+<li><a
+href="https://github.com/erttbx/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6">GitHub
+Repository</a></li>
+<li><a
+href="https://erttbx.github.io/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6/Luo-Yujia-Case31-H1-H2.html">GitHub
+Pages — H1–H2 Report</a></li>
+</ul>
+<p><a
+href="https://github.com/erttbx/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6"><img
+src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCAxNDggMzAiPjxyZWN0IHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMTgxNzE3Ii8+PHRleHQgeD0iNzQiIHk9IjIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0id2hpdGUiPkdpdEh1YiBSZXBvc2l0b3J5PC90ZXh0Pjwvc3ZnPg=="
+alt="GitHub Repository" /></a> <a
+href="https://erttbx.github.io/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6/Luo-Yujia-Case31-H1-H2.html"><img
+src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCAxNDggMzAiPjxyZWN0IHdpZHRoPSIxNDgiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMjQ2M2ViIi8+PHRleHQgeD0iNzQiIHk9IjIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0id2hpdGUiPkdpdEh1YiBQYWdlczwvdGV4dD48L3N2Zz4="
+alt="GitHub Pages" /></a></p>
+<h2 id="reproduction">Reproduction</h2>
+<p>Open <code>Luo-Yujia-Case31-H1-H2.qmd</code> in Positron and select
+<strong>Render</strong>, or run
+<code>quarto render Luo-Yujia-Case31-H1-H2.qmd</code>. The analysis uses
+base R and knitr; no SAV file or separate assets folder is required for
+the main report. The HTML opens as a scrolling report.</p>
+</body>
+</html>
