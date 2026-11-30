@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Yujia Luo" />
+  <meta name="dcterms.date" content="2026-11-29" />
+  <title>Case 31: Summary of Data Analysis for R3, R6, and R4</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:Arial,sans-serif;color:#21343e;max-width:1160px;margin:36px auto;padding:0 32px;font-size:16px;line-height:1.6}h1,h2,h3{color:#17596c;line-height:1.25}h1{border-bottom:2px solid #dce9ed;padding-bottom:.4em;margin-top:1.8em}header h1{font-size:2.3em;border:0;margin-top:0}.subtitle{color:#647984;font-size:1.2em}table{border-collapse:collapse;width:100%;font-size:.85em;margin:20px 0 30px;display:block;overflow-x:auto}th{background:#195d70;color:white;text-align:left}td,th{padding:9px 11px;border-bottom:1px solid #d9e5e9}tbody tr:nth-child(even){background:#f0f6f8}pre{background:#f3f6f8;padding:20px;overflow:auto;font-size:12px}details{border:1px solid #dbe6ea;border-radius:6px;padding:8px 14px;margin:14px 0 24px}summary{cursor:pointer;color:#17596c}a{color:#176f86}#TOC{background:#f0f6f8;padding:18px 30px;border-radius:8px}code{overflow-wrap:anywhere} @media print{body{margin:0;padding:0;font-size:10pt}#TOC{display:none}details{display:none}table{display:table;font-size:8pt}h1,h2{break-after:avoid}}</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Case 31: Summary of Data Analysis for R3, R6, and
+R4</h1>
+<p class="subtitle">Employees Federal Credit Union</p>
+<p class="author">Yujia Luo</p>
+<p class="date">2026-11-29</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#research-scope-and-main-findings"
+id="toc-research-scope-and-main-findings">Research scope and main
+findings</a></li>
+<li><a href="#data-scoring-and-analysis-plan"
+id="toc-data-scoring-and-analysis-plan">Data, scoring, and analysis
+plan</a>
+<ul>
+<li><a href="#reproducible-aggregate-inputs"
+id="toc-reproducible-aggregate-inputs">Reproducible aggregate
+inputs</a></li>
+</ul></li>
+<li><a href="#r3-attitudes-toward-employee-proficiency"
+id="toc-r3-attitudes-toward-employee-proficiency">R3: Attitudes toward
+employee proficiency</a></li>
+<li><a href="#r6-attitudes-toward-operational-effectiveness"
+id="toc-r6-attitudes-toward-operational-effectiveness">R6: Attitudes
+toward operational effectiveness</a>
+<ul>
+<li><a href="#statement-frequency-accuracy-clarity-and-confidentiality"
+id="toc-statement-frequency-accuracy-clarity-and-confidentiality">Statement
+frequency, accuracy, clarity, and confidentiality</a></li>
+<li><a href="#separate-operational-ratings-and-overall-management"
+id="toc-separate-operational-ratings-and-overall-management">Separate
+operational ratings and overall management</a></li>
+</ul></li>
+<li><a href="#r4-differences-by-residence"
+id="toc-r4-differences-by-residence">R4: Differences by residence</a>
+<ul>
+<li><a href="#r4a-employee-proficiency"
+id="toc-r4a-employee-proficiency">R4a: Employee proficiency</a></li>
+<li><a href="#r4b-awareness-and-use-of-all-14-services"
+id="toc-r4b-awareness-and-use-of-all-14-services">R4b: Awareness and use
+of all 14 services</a></li>
+<li><a href="#r4c-operational-effectiveness"
+id="toc-r4c-operational-effectiveness">R4c: Operational
+effectiveness</a></li>
+</ul></li>
+<li><a href="#recommendations-and-limitations"
+id="toc-recommendations-and-limitations">Recommendations and
+limitations</a></li>
+<li><a href="#appendix" id="toc-appendix">Appendix</a>
+<ul>
+<li><a href="#analysis-coverage" id="toc-analysis-coverage">Analysis
+coverage</a></li>
+<li><a href="#source-materials" id="toc-source-materials">Source
+materials</a></li>
+<li><a href="#optional-check-against-the-local-sav-file"
+id="toc-optional-check-against-the-local-sav-file">Optional check
+against the local SAV file</a></li>
+<li><a href="#github-repository-and-github-pages"
+id="toc-github-repository-and-github-pages">GitHub repository and GitHub
+Pages</a></li>
+<li><a href="#reproduction" id="toc-reproduction">Reproduction</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="research-scope-and-main-findings">Research scope and main
+findings</h1>
+<p>This report addresses members’ attitudes toward employee proficiency
+(R3), operational effectiveness (R6), and differences between members
+living in the headquarters area and elsewhere (R4a–R4c).</p>
+<p>Members rate employees favorably, and the employee-proficiency mean
+exceeds the course demonstration’s benchmark of <strong>4
+(Agree)</strong>. Operations are also generally rated positively,
+although statement frequency, account confidentiality, and application
+simplicity identify potential improvements. Residence is not associated
+with a clear difference in employee proficiency or service-awareness
+patterns. Application simplicity has a nominal residence difference, but
+this does not remain significant after adjustment for the operational
+comparisons.</p>
+<h1 id="data-scoring-and-analysis-plan">Data, scoring, and analysis
+plan</h1>
+<p>The analysis uses the instructor-supplied
+<strong><code>Case 31 Data_efcu_4.sav</code></strong>, recovered from
+the previously supplied Case 31 materials, containing <strong>128
+records and 53 variables</strong>. All 128 records are retained:
+<strong>57 headquarters-area members</strong> (Q38 = 1) and <strong>71
+elsewhere</strong> (Q38 = 2). The saved <code>filter_$</code> indicator
+is not applied; applying it would remove the headquarters group and
+prevent R4 comparisons. No survey weights are supplied.</p>
+<p>The narrative describes 300 sampled members, 125 returns, and 123
+usable questionnaires. Its discrepancy with the supplied 128-row file is
+disclosed rather than resolved by deleting unidentified cases.
+Conclusions describe these respondents; possible nonresponse bias and
+coding uncertainty limit generalization.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Scoring and treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R3 employee proficiency</td>
+<td>Mean of Q3–Q6, using all four answers; 1 = strongly disagree, 5 =
+strongly agree. Recomputed from the items and checked against
+<code>Att_employee</code>.</td>
+</tr>
+<tr class="even">
+<td>R6 agreement items</td>
+<td>Q31–Q34 remain separate, on the same 1–5 agreement scale.</td>
+</tr>
+<tr class="odd">
+<td>Q9 statement frequency</td>
+<td>Report original categories; compare “about right” with other
+responses categorically. Higher frequency codes do not imply better
+performance.</td>
+</tr>
+<tr class="even">
+<td>Q10 accuracy</td>
+<td>Use <code>q10_r = 5 - Q10</code>: 1 = poor, 2 = fair, 3 = good, 4 =
+excellent.</td>
+</tr>
+<tr class="odd">
+<td>Q11 and Q12</td>
+<td>1 = yes, 2 = no. Q12 code 3 means no answer and is excluded from
+yes/no analyses.</td>
+</tr>
+<tr class="even">
+<td>Service awareness</td>
+<td>Use supplied <code>q13_r</code>–<code>q26_r</code>: 1 = aware/used,
+2 = aware/not used, 3 = unaware.</td>
+</tr>
+<tr class="odd">
+<td>Q37 overall management</td>
+<td><code>Q37_r = 6 - Q37</code> for valid original scores 1–5; 1 = very
+poor, 5 = excellent. No opinion/missing responses are excluded.</td>
+</tr>
+</tbody>
+</table>
+<p>The prior reliability/factor-analysis assignment supports using Q3–Q6
+as a practical employee summary, with imperfect one-factor fit
+acknowledged. It does not support averaging Q31–Q34. Those measurement
+results are not repeated here. The cleaned file’s Q3–Q6 and Q31–Q34
+descriptive moments match the previous analysis.</p>
+<p><strong>Important service-coding qualification:</strong> the supplied
+raw service values and cleaned recodes reverse categories 1 and 3,
+although raw value labels already resemble the questionnaire labels.
+This report follows the designated cleaned recodes. Swapping category
+labels does not change the residence chi-square/Fisher tests, but it
+does change the substantive interpretation of use versus unawareness.
+Verify the instructor’s coding log before making product-specific
+decisions.</p>
+<p>Tests are two-sided, with α = .05. Means on ordered rating scales
+follow the course’s approximately interval treatment. Welch
+independent-samples tests allow unequal variances. Categorical
+comparisons use Pearson chi-square tests; when any expected cell is
+below 5, Fisher’s exact test supplies the primary p-value. Holm
+adjustments are applied separately to the 14 R4b service tests and nine
+R4c operational tests. Confidence intervals and effect sizes remain
+unadjusted and are labeled accordingly.</p>
+<h2 id="reproducible-aggregate-inputs">Reproducible aggregate
+inputs</h2>
+<p>The QMD embeds only group sample sizes, means, sample variances, and
+category counts calculated from the supplied SAV file. These are
+sufficient to reproduce the analyses below without publishing respondent
+records or requiring a separate data folder. The code uses base R. It
+cannot support new analyses requiring individual-level associations or
+paired observations.</p>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>moments <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">text =</span> <span class="st">&quot;item,group,n,mean,variance</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">q3,1,57,4.4035087719298245,0.4592731829573936</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">q3,2,71,4.309859154929577,0.4169014084507042</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">q4,1,57,4.385964912280702,0.4912280701754386</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">q4,2,71,4.253521126760563,0.4776659959758552</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">q5,1,57,4.157894736842105,0.38533834586466165</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">q5,2,71,4.014084507042254,0.47122736418511063</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="st">q6,1,57,4.175438596491228,0.5401002506265663</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="st">q6,2,71,4.0,0.6857142857142857</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="st">Employee_mean,1,57,4.280701754385965,0.3305137844611528</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="st">Employee_mean,2,71,4.144366197183099,0.36725352112676046</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="st">q10_r,1,57,3.491228070175439,0.43295739348370926</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="st">q10_r,2,71,3.4507042253521125,0.39396378269617693</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="st">q31,1,57,4.052631578947368,0.44360902255639095</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="st">q31,2,71,3.859154929577465,0.46559356136820923</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="st">q32,1,57,3.6842105263157894,0.6484962406015038</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="st">q32,2,71,3.7464788732394365,0.620523138832998</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="st">q33,1,57,3.5964912280701755,0.530701754385965</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="st">q33,2,71,3.591549295774648,0.4164989939637826</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="st">q34,1,57,3.280701754385965,0.8483709273182958</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="st">q34,2,71,3.6056338028169015,0.3851106639839034</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="st">Q37_r,1,54,4.018518518518518,0.43361285814115996</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="st">Q37_r,2,67,4.104477611940299,0.6101311623699684&quot;</span>, <span class="at">stringsAsFactors=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">text =</span> <span class="st">&quot;item,group,category,n</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="st">q3,1,3,6</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="st">q3,1,4,22</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="st">q3,1,5,29</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="st">q3,2,3,7</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="st">q3,2,4,35</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="st">q3,2,5,29</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="st">q4,1,2,1</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="st">q4,1,3,4</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="st">q4,1,4,24</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="st">q4,1,5,28</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="st">q4,2,2,0</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="st">q4,2,3,10</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="st">q4,2,4,33</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="st">q4,2,5,28</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="st">q5,1,3,7</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="st">q5,1,4,34</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="st">q5,1,5,16</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="st">q5,2,3,16</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="st">q5,2,4,38</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="st">q5,2,5,17</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="st">q6,1,2,0</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="st">q6,1,3,11</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="st">q6,1,4,25</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="st">q6,1,5,21</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="st">q6,2,2,4</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="st">q6,2,3,12</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="st">q6,2,4,35</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="st">q6,2,5,20</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="st">q9,1,3,45</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="st">q9,1,4,12</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="st">q9,2,3,54</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="st">q9,2,4,17</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="st">q10,1,1,32</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="st">q10,1,2,22</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="st">q10,1,3,2</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="st">q10,1,4,1</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="st">q10,2,1,36</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="st">q10,2,2,32</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="st">q10,2,3,2</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="st">q10,2,4,1</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="st">q11,1,1,55</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="st">q11,1,2,2</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="st">q11,2,1,70</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="st">q11,2,2,1</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="st">q12,1,1,31</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a><span class="st">q12,1,2,18</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="st">q12,1,3,8</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a><span class="st">q12,2,1,43</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="st">q12,2,2,14</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a><span class="st">q12,2,3,14</span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="st">q31,1,1,0</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="st">q31,1,3,11</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="st">q31,1,4,32</span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="st">q31,1,5,14</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a><span class="st">q31,2,1,1</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a><span class="st">q31,2,3,16</span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a><span class="st">q31,2,4,45</span></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="st">q31,2,5,9</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="st">q32,1,2,3</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="st">q32,1,3,21</span></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="st">q32,1,4,24</span></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="st">q32,1,5,9</span></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="st">q32,2,2,3</span></span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="st">q32,2,3,24</span></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="st">q32,2,4,32</span></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="st">q32,2,5,12</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="st">q33,1,2,3</span></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="st">q33,1,3,22</span></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a><span class="st">q33,1,4,27</span></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a><span class="st">q33,1,5,5</span></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="st">q33,2,2,4</span></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="st">q33,2,3,23</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="st">q33,2,4,42</span></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="st">q33,2,5,2</span></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a><span class="st">q34,1,1,2</span></span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a><span class="st">q34,1,2,10</span></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a><span class="st">q34,1,3,17</span></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="st">q34,1,4,26</span></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="st">q34,1,5,2</span></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="st">q34,2,1,0</span></span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="st">q34,2,2,4</span></span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="st">q34,2,3,21</span></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="st">q34,2,4,45</span></span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="st">q34,2,5,1</span></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="st">q37,1,1,12</span></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="st">q37,1,2,31</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="st">q37,1,3,11</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="st">q37,1,4,0</span></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="st">q37,1,5,0</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="st">q37,2,1,19</span></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="st">q37,2,2,40</span></span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a><span class="st">q37,2,3,5</span></span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="st">q37,2,4,2</span></span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="st">q37,2,5,1</span></span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="st">q13_r,1,1,34</span></span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="st">q13_r,1,2,16</span></span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="st">q13_r,1,3,7</span></span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="st">q13_r,2,1,49</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="st">q13_r,2,2,16</span></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a><span class="st">q13_r,2,3,6</span></span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="st">q14_r,1,1,22</span></span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="st">q14_r,1,2,31</span></span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a><span class="st">q14_r,1,3,4</span></span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="st">q14_r,2,1,24</span></span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a><span class="st">q14_r,2,2,39</span></span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="st">q14_r,2,3,8</span></span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a><span class="st">q15_r,1,1,17</span></span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="st">q15_r,1,2,35</span></span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a><span class="st">q15_r,1,3,5</span></span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="st">q15_r,2,1,25</span></span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="st">q15_r,2,2,40</span></span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a><span class="st">q15_r,2,3,6</span></span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a><span class="st">q16_r,1,1,16</span></span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a><span class="st">q16_r,1,2,27</span></span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a><span class="st">q16_r,1,3,14</span></span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a><span class="st">q16_r,2,1,19</span></span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="st">q16_r,2,2,37</span></span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a><span class="st">q16_r,2,3,15</span></span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a><span class="st">q17_r,1,1,10</span></span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a><span class="st">q17_r,1,2,22</span></span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a><span class="st">q17_r,1,3,25</span></span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a><span class="st">q17_r,2,1,5</span></span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a><span class="st">q17_r,2,2,35</span></span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a><span class="st">q17_r,2,3,31</span></span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a><span class="st">q18_r,1,1,4</span></span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a><span class="st">q18_r,1,2,45</span></span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a><span class="st">q18_r,1,3,8</span></span>
+<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a><span class="st">q18_r,2,1,1</span></span>
+<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a><span class="st">q18_r,2,2,59</span></span>
+<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a><span class="st">q18_r,2,3,11</span></span>
+<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a><span class="st">q19_r,1,1,2</span></span>
+<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a><span class="st">q19_r,1,2,45</span></span>
+<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a><span class="st">q19_r,1,3,10</span></span>
+<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a><span class="st">q19_r,2,1,3</span></span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a><span class="st">q19_r,2,2,54</span></span>
+<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a><span class="st">q19_r,2,3,14</span></span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="st">q20_r,1,1,8</span></span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a><span class="st">q20_r,1,2,43</span></span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="st">q20_r,1,3,6</span></span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a><span class="st">q20_r,2,1,4</span></span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a><span class="st">q20_r,2,2,59</span></span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a><span class="st">q20_r,2,3,8</span></span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a><span class="st">q21_r,1,1,15</span></span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a><span class="st">q21_r,1,2,38</span></span>
+<span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a><span class="st">q21_r,1,3,4</span></span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a><span class="st">q21_r,2,1,18</span></span>
+<span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a><span class="st">q21_r,2,2,45</span></span>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a><span class="st">q21_r,2,3,8</span></span>
+<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a><span class="st">q22_r,1,1,19</span></span>
+<span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a><span class="st">q22_r,1,2,33</span></span>
+<span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a><span class="st">q22_r,1,3,5</span></span>
+<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a><span class="st">q22_r,2,1,18</span></span>
+<span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a><span class="st">q22_r,2,2,47</span></span>
+<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a><span class="st">q22_r,2,3,6</span></span>
+<span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a><span class="st">q23_r,1,1,22</span></span>
+<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a><span class="st">q23_r,1,2,30</span></span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a><span class="st">q23_r,1,3,5</span></span>
+<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="st">q23_r,2,1,33</span></span>
+<span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a><span class="st">q23_r,2,2,30</span></span>
+<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a><span class="st">q23_r,2,3,8</span></span>
+<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a><span class="st">q24_r,1,1,31</span></span>
+<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a><span class="st">q24_r,1,2,25</span></span>
+<span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a><span class="st">q24_r,1,3,1</span></span>
+<span id="cb1-188"><a href="#cb1-188" aria-hidden="true" tabindex="-1"></a><span class="st">q24_r,2,1,38</span></span>
+<span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a><span class="st">q24_r,2,2,32</span></span>
+<span id="cb1-190"><a href="#cb1-190" aria-hidden="true" tabindex="-1"></a><span class="st">q24_r,2,3,1</span></span>
+<span id="cb1-191"><a href="#cb1-191" aria-hidden="true" tabindex="-1"></a><span class="st">q25_r,1,1,36</span></span>
+<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a><span class="st">q25_r,1,2,21</span></span>
+<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a><span class="st">q25_r,1,3,0</span></span>
+<span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a><span class="st">q25_r,2,1,42</span></span>
+<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a><span class="st">q25_r,2,2,25</span></span>
+<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a><span class="st">q25_r,2,3,4</span></span>
+<span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a><span class="st">q26_r,1,2,37</span></span>
+<span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a><span class="st">q26_r,1,3,20</span></span>
+<span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a><span class="st">q26_r,2,2,43</span></span>
+<span id="cb1-200"><a href="#cb1-200" aria-hidden="true" tabindex="-1"></a><span class="st">q26_r,2,3,28&quot;</span>, <span class="at">stringsAsFactors=</span><span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+<h1 id="r3-attitudes-toward-employee-proficiency">R3: Attitudes toward
+employee proficiency</h1>
+<p><strong>Question:</strong> What are members’ attitudes and beliefs
+about credit-union employees’ proficiencies?</p>
+<p>First, describe the four items. Agreement means a score of 4 or 5;
+each item has 128 valid answers. The employee composite is an
+equal-weight average, not an average of unrelated operational items.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>N</th>
+<th>Mean</th>
+<th>SD</th>
+<th>Agree_n</th>
+<th>Agree_percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Courteous (Q3)</td>
+<td>128</td>
+<td>4.35</td>
+<td>0.66</td>
+<td>115</td>
+<td>89.8</td>
+</tr>
+<tr class="even">
+<td>Helpful (Q4)</td>
+<td>128</td>
+<td>4.31</td>
+<td>0.70</td>
+<td>113</td>
+<td>88.3</td>
+</tr>
+<tr class="odd">
+<td>Professional (Q5)</td>
+<td>128</td>
+<td>4.08</td>
+<td>0.66</td>
+<td>105</td>
+<td>82.0</td>
+</tr>
+<tr class="even">
+<td>Available (Q6)</td>
+<td>128</td>
+<td>4.08</td>
+<td>0.79</td>
+<td>101</td>
+<td>78.9</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>vs <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;q&quot;</span>,<span class="dv">3</span><span class="sc">:</span><span class="dv">6</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Courteous (Q3)&quot;</span>,<span class="st">&quot;Helpful (Q4)&quot;</span>,<span class="st">&quot;Professional (Q5)&quot;</span>,<span class="st">&quot;Available (Q6)&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(vs,overall))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>agree <span class="ot">&lt;-</span> <span class="fu">sapply</span>(vs,<span class="cf">function</span>(v) <span class="fu">sum</span>(counts<span class="sc">$</span>n[counts<span class="sc">$</span>item<span class="sc">==</span>v <span class="sc">&amp;</span> counts<span class="sc">$</span>category<span class="sc">&gt;=</span><span class="dv">4</span>]))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Item=</span>labels,<span class="at">N=</span>z[,<span class="st">&quot;n&quot;</span>],<span class="at">Mean=</span><span class="fu">fmt</span>(z[,<span class="st">&quot;mean&quot;</span>],<span class="dv">2</span>),<span class="at">SD=</span><span class="fu">fmt</span>(z[,<span class="st">&quot;sd&quot;</span>],<span class="dv">2</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Agree_n=</span>agree,<span class="at">Agree_percent=</span><span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span>agree<span class="sc">/</span>z[,<span class="st">&quot;n&quot;</span>],<span class="dv">1</span>)))</span></code></pre></div>
+</details>
+<p>The proficiency summary tests <strong>H₀: μ = 4</strong> against
+<strong>H₁: μ ≠ 4</strong>, following the instructor’s R3 demonstration.
+This is a stronger benchmark than 3 (uncertain). The 95% interval below
+estimates the population mean under the sampling assumptions.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>N</th>
+<th>Mean</th>
+<th>SD</th>
+<th>Reference</th>
+<th>t</th>
+<th>df</th>
+<th>p</th>
+<th>Holm_p</th>
+<th>Mean_CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Employee proficiency average</td>
+<td>128</td>
+<td>4.21</td>
+<td>0.59</td>
+<td>4</td>
+<td>3.91</td>
+<td>127</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+<td>[4.10, 4.31]</td>
+</tr>
+</tbody>
+</table>
+<p>Standardized difference from 4 (Cohen’s dz):
+<strong>0.345</strong>.</p>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>r3 <span class="ot">&lt;-</span> <span class="fu">show_one</span>(<span class="st">&quot;Employee_mean&quot;</span>,<span class="dv">4</span>,<span class="st">&quot;Employee proficiency average&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>dz <span class="ot">&lt;-</span> (r3[<span class="dv">1</span>,<span class="st">&quot;mean&quot;</span>]<span class="sc">-</span><span class="dv">4</span>)<span class="sc">/</span>r3[<span class="dv">1</span>,<span class="st">&quot;sd&quot;</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Standardized difference from 4 (Cohen&#39;s dz): **&quot;</span>,<span class="fu">fmt</span>(dz),<span class="st">&quot;**.</span><span class="sc">\n\n</span><span class="st">&quot;</span>,<span class="at">sep=</span><span class="st">&quot;&quot;</span>)</span></code></pre></div>
+</details>
+<p><strong>Interpretation:</strong> members generally agree that
+employees are proficient. The composite mean is approximately
+<strong>4.21</strong>, above 4 with p &lt; .001. Courtesy and
+helpfulness receive the strongest item ratings; availability has the
+lowest agreement share. The difference above 4 is modest in scale units,
+so management should preserve these strengths while examining access and
+availability. This result does not establish that every member agrees or
+that ratings are free of response bias.</p>
+<h1 id="r6-attitudes-toward-operational-effectiveness">R6: Attitudes
+toward operational effectiveness</h1>
+<p><strong>Question:</strong> What are members’ attitudes and beliefs
+about how effectively the credit union operates?</p>
+<h2
+id="statement-frequency-accuracy-clarity-and-confidentiality">Statement
+frequency, accuracy, clarity, and confidentiality</h2>
+<p>The following table reports all observed original categories.
+Percentages exclude invalid or missing answers item by item. Zero-count
+categories are retained where relevant to show the questionnaire’s
+response range.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Response</th>
+<th>n</th>
+<th>Valid_percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>q9</td>
+<td>Too often</td>
+<td>0</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<td>q9</td>
+<td>Very often</td>
+<td>0</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<td>q9</td>
+<td>About right</td>
+<td>99</td>
+<td>77.3</td>
+</tr>
+<tr class="even">
+<td>q9</td>
+<td>Not often enough</td>
+<td>29</td>
+<td>22.7</td>
+</tr>
+<tr class="odd">
+<td>q9</td>
+<td>Never</td>
+<td>0</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<td>q10</td>
+<td>Excellent</td>
+<td>68</td>
+<td>53.1</td>
+</tr>
+<tr class="odd">
+<td>q10</td>
+<td>Good</td>
+<td>54</td>
+<td>42.2</td>
+</tr>
+<tr class="even">
+<td>q10</td>
+<td>Fair</td>
+<td>4</td>
+<td>3.1</td>
+</tr>
+<tr class="odd">
+<td>q10</td>
+<td>Poor</td>
+<td>2</td>
+<td>1.6</td>
+</tr>
+<tr class="even">
+<td>q11</td>
+<td>Yes</td>
+<td>125</td>
+<td>97.7</td>
+</tr>
+<tr class="odd">
+<td>q11</td>
+<td>No</td>
+<td>3</td>
+<td>2.3</td>
+</tr>
+<tr class="even">
+<td>q12</td>
+<td>Yes</td>
+<td>74</td>
+<td>69.8</td>
+</tr>
+<tr class="odd">
+<td>q12</td>
+<td>No</td>
+<td>32</td>
+<td>30.2</td>
+</tr>
+</tbody>
+</table>
+<p>Q12: <strong>22 no-answer records</strong> (17.2% of all 128); valid
+yes/no N = <strong>106</strong>.</p>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>freq_labels <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">q9=</span><span class="fu">c</span>(<span class="st">&quot;Too often&quot;</span>,<span class="st">&quot;Very often&quot;</span>,<span class="st">&quot;About right&quot;</span>,<span class="st">&quot;Not often enough&quot;</span>,<span class="st">&quot;Never&quot;</span>),</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a> <span class="at">q10=</span><span class="fu">c</span>(<span class="st">&quot;Excellent&quot;</span>,<span class="st">&quot;Good&quot;</span>,<span class="st">&quot;Fair&quot;</span>,<span class="st">&quot;Poor&quot;</span>),<span class="at">q11=</span><span class="fu">c</span>(<span class="st">&quot;Yes&quot;</span>,<span class="st">&quot;No&quot;</span>),<span class="at">q12=</span><span class="fu">c</span>(<span class="st">&quot;Yes&quot;</span>,<span class="st">&quot;No&quot;</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a> <span class="at">q37=</span><span class="fu">c</span>(<span class="st">&quot;Excellent&quot;</span>,<span class="st">&quot;Good&quot;</span>,<span class="st">&quot;Average&quot;</span>,<span class="st">&quot;Poor&quot;</span>,<span class="st">&quot;Very poor&quot;</span>))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>frequency <span class="ot">&lt;-</span> <span class="cf">function</span>(v) {</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  lev <span class="ot">&lt;-</span> <span class="fu">seq_along</span>(freq_labels[[v]]); z <span class="ot">&lt;-</span> counts[counts<span class="sc">$</span>item<span class="sc">==</span>v <span class="sc">&amp;</span> counts<span class="sc">$</span>category <span class="sc">%in%</span> lev,]</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">sapply</span>(lev,<span class="cf">function</span>(k) <span class="fu">sum</span>(z<span class="sc">$</span>n[z<span class="sc">$</span>category<span class="sc">==</span>k]))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Item=</span>v,<span class="at">Response=</span>freq_labels[[v]],<span class="at">n=</span>n,<span class="at">Valid_percent=</span><span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span>n<span class="sc">/</span><span class="fu">sum</span>(n),<span class="dv">1</span>))</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">do.call</span>(rbind,<span class="fu">lapply</span>(<span class="fu">c</span>(<span class="st">&quot;q9&quot;</span>,<span class="st">&quot;q10&quot;</span>,<span class="st">&quot;q11&quot;</span>,<span class="st">&quot;q12&quot;</span>),frequency)))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Q12: **22 no-answer records** (17.2% of all 128); valid yes/no N = **106**.</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+</details>
+<p>Statements arrive at an appropriate frequency for <strong>99/128
+(77.3%)</strong>, while <strong>29/128 (22.7%)</strong> want them more
+often. Accuracy is excellent or good for <strong>122/128
+(95.3%)</strong> and statements are easy to understand for
+<strong>125/128 (97.7%)</strong>. Account confidentiality is affirmed by
+<strong>74/106 (69.8%)</strong> valid respondents, but <strong>32/106
+(30.2%)</strong> answer no. The confidentiality concern deserves
+follow-up even when overall ratings are favorable.</p>
+<p>To illustrate the course’s categorical goodness-of-fit method, the
+next tests use explicitly stated <strong>50:50 reference
+distributions</strong>: about-right frequency versus all other frequency
+responses, and yes versus no for Q11/Q12. These are analytical
+benchmarks, not established service targets. Their p-values test unequal
+proportions; they do not measure how close performance is to a business
+goal.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Counts</th>
+<th>Chi_square</th>
+<th>df</th>
+<th>p</th>
+<th>Holm_p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Frequency</td>
+<td>99 / 29</td>
+<td>38.28</td>
+<td>1</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+</tr>
+<tr class="even">
+<td>Clarity</td>
+<td>125 / 3</td>
+<td>116.28</td>
+<td>1</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+</tr>
+<tr class="odd">
+<td>Confidentiality</td>
+<td>74 / 32</td>
+<td>16.64</td>
+<td>1</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>gof_counts <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Frequency=</span><span class="fu">c</span>(<span class="dv">99</span>,<span class="dv">29</span>),<span class="at">Clarity=</span><span class="fu">c</span>(<span class="dv">125</span>,<span class="dv">3</span>),<span class="at">Confidentiality=</span><span class="fu">c</span>(<span class="dv">74</span>,<span class="dv">32</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>gof <span class="ot">&lt;-</span> <span class="fu">lapply</span>(gof_counts,<span class="cf">function</span>(x) <span class="fu">chisq.test</span>(x,<span class="at">p=</span><span class="fu">c</span>(.<span class="dv">5</span>,.<span class="dv">5</span>)))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">sapply</span>(gof,<span class="cf">function</span>(x)x<span class="sc">$</span>p.value)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Measure=</span><span class="fu">names</span>(gof),<span class="at">Counts=</span><span class="fu">sapply</span>(gof_counts,paste,<span class="at">collapse=</span><span class="st">&quot; / &quot;</span>),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a> <span class="at">Chi_square=</span><span class="fu">fmt</span>(<span class="fu">sapply</span>(gof,<span class="cf">function</span>(x)<span class="fu">unname</span>(x<span class="sc">$</span>statistic)),<span class="dv">2</span>),<span class="at">df=</span><span class="dv">1</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a> <span class="at">p=</span><span class="fu">pfmt</span>(p),<span class="at">Holm_p=</span><span class="fu">pfmt</span>(<span class="fu">p.adjust</span>(p,<span class="st">&quot;holm&quot;</span>))))</span></code></pre></div>
+</details>
+<p>The about-right and yes categories are more frequent than their
+alternatives under these references. Statistical significance does not
+erase the 29 frequency concerns or 32 confidentiality concerns.</p>
+<h2 id="separate-operational-ratings-and-overall-management">Separate
+operational ratings and overall management</h2>
+<p>Q31–Q34 are analyzed separately, as required by the earlier
+measurement decision. One-sample tests compare these means with
+<strong>3 (uncertain)</strong>. Accuracy Q10r is compared with <strong>3
+(good)</strong>; overall management Q37r with <strong>3
+(average)</strong>. These named benchmarks avoid using an inappropriate
+common midpoint for different scales. Holm adjustment covers the six
+rating tests shown together.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>N</th>
+<th>Mean</th>
+<th>SD</th>
+<th>Reference</th>
+<th>t</th>
+<th>df</th>
+<th>p</th>
+<th>Holm_p</th>
+<th>Mean_CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Statement accuracy (1–4)</td>
+<td>128</td>
+<td>3.47</td>
+<td>0.64</td>
+<td>3</td>
+<td>8.30</td>
+<td>127</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+<td>[3.36, 3.58]</td>
+</tr>
+<tr class="even">
+<td>Personnel confidentiality</td>
+<td>128</td>
+<td>3.95</td>
+<td>0.68</td>
+<td>3</td>
+<td>15.74</td>
+<td>127</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+<td>[3.83, 4.06]</td>
+</tr>
+<tr class="odd">
+<td>Prompt processing</td>
+<td>128</td>
+<td>3.72</td>
+<td>0.79</td>
+<td>3</td>
+<td>10.25</td>
+<td>127</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+<td>[3.58, 3.86]</td>
+</tr>
+<tr class="even">
+<td>Services meet needs</td>
+<td>128</td>
+<td>3.59</td>
+<td>0.68</td>
+<td>3</td>
+<td>9.87</td>
+<td>127</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+<td>[3.47, 3.71]</td>
+</tr>
+<tr class="odd">
+<td>Application simplicity</td>
+<td>128</td>
+<td>3.46</td>
+<td>0.78</td>
+<td>3</td>
+<td>6.66</td>
+<td>127</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+<td>[3.32, 3.60]</td>
+</tr>
+<tr class="even">
+<td>Overall management</td>
+<td>121</td>
+<td>4.07</td>
+<td>0.73</td>
+<td>3</td>
+<td>16.12</td>
+<td>120</td>
+<td>&lt; .001</td>
+<td>&lt; .001</td>
+<td>[3.94, 4.20]</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Agree_n</th>
+<th>Agree_percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Personnel confidentiality</td>
+<td>100</td>
+<td>78.1</td>
+</tr>
+<tr class="even">
+<td>Prompt processing</td>
+<td>77</td>
+<td>60.2</td>
+</tr>
+<tr class="odd">
+<td>Services meet needs</td>
+<td>76</td>
+<td>59.4</td>
+</tr>
+<tr class="even">
+<td>Application simplicity</td>
+<td>74</td>
+<td>57.8</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Response</th>
+<th>n</th>
+<th>Valid_percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>q37</td>
+<td>Excellent</td>
+<td>31</td>
+<td>25.6</td>
+</tr>
+<tr class="even">
+<td>q37</td>
+<td>Good</td>
+<td>71</td>
+<td>58.7</td>
+</tr>
+<tr class="odd">
+<td>q37</td>
+<td>Average</td>
+<td>16</td>
+<td>13.2</td>
+</tr>
+<tr class="even">
+<td>q37</td>
+<td>Poor</td>
+<td>2</td>
+<td>1.7</td>
+</tr>
+<tr class="odd">
+<td>q37</td>
+<td>Very poor</td>
+<td>1</td>
+<td>0.8</td>
+</tr>
+</tbody>
+</table>
+<p>Overall management: valid N = <strong>121</strong>; missing/no
+opinion = <strong>7</strong>.</p>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>r6_vars <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;q10_r&quot;</span>,<span class="st">&quot;q31&quot;</span>,<span class="st">&quot;q32&quot;</span>,<span class="st">&quot;q33&quot;</span>,<span class="st">&quot;q34&quot;</span>,<span class="st">&quot;Q37_r&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>r6_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Statement accuracy (1–4)&quot;</span>,<span class="st">&quot;Personnel confidentiality&quot;</span>,<span class="st">&quot;Prompt processing&quot;</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>               <span class="st">&quot;Services meet needs&quot;</span>,<span class="st">&quot;Application simplicity&quot;</span>,<span class="st">&quot;Overall management&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>r6 <span class="ot">&lt;-</span> <span class="fu">show_one</span>(r6_vars,<span class="fu">rep</span>(<span class="dv">3</span>,<span class="dv">6</span>),r6_labels)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>vs <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;q&quot;</span>,<span class="dv">31</span><span class="sc">:</span><span class="dv">34</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>agree <span class="ot">&lt;-</span> <span class="fu">sapply</span>(vs,<span class="cf">function</span>(v) <span class="fu">sum</span>(counts<span class="sc">$</span>n[counts<span class="sc">$</span>item<span class="sc">==</span>v <span class="sc">&amp;</span> counts<span class="sc">$</span>category<span class="sc">&gt;=</span><span class="dv">4</span>]))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Item=</span>r6_labels[<span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>],<span class="at">Agree_n=</span>agree,<span class="at">Agree_percent=</span><span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span>agree<span class="sc">/</span><span class="dv">128</span>,<span class="dv">1</span>)))</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">frequency</span>(<span class="st">&quot;q37&quot;</span>))</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Overall management: valid N = **121**; missing/no opinion = **7**.</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+</details>
+<p><strong>Interpretation:</strong> all six rating means exceed their
+named reference after Holm adjustment. Personnel confidentiality has the
+highest agreement among Q31–Q34 (<strong>78.1%</strong>). Application
+simplicity has the lowest mean (<strong>3.46</strong>) and agreement
+share (<strong>57.8%</strong>), making it a practical improvement area.
+The Q12 and Q31 confidentiality items address related but distinct
+statements and use different denominators; their percentages should not
+be treated as interchangeable.</p>
+<p>Overall management is rated excellent or good by <strong>102/121
+(84.3%)</strong> valid respondents. Its recoded mean is approximately
+<strong>4.07</strong>, above “average.” There is no single overall
+operational-effectiveness composite. These favorable opinions do not
+establish objective processing speed or rule out privacy problems.</p>
+<h1 id="r4-differences-by-residence">R4: Differences by residence</h1>
+<p>Residence is an observed grouping variable, not a randomized
+treatment. Every difference below is <strong>headquarters minus
+elsewhere</strong>. A nonsignificant test means the data do not
+establish a difference; it does not prove equivalence.</p>
+<h2 id="r4a-employee-proficiency">R4a: Employee proficiency</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>N</th>
+<th>Mean</th>
+<th>SD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Headquarters</td>
+<td>57</td>
+<td>4.28</td>
+<td>0.57</td>
+</tr>
+<tr class="even">
+<td>Elsewhere</td>
+<td>71</td>
+<td>4.14</td>
+<td>0.61</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Difference</th>
+<th>t</th>
+<th>df</th>
+<th>p</th>
+<th>CI_95</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.136</td>
+<td>1.30</td>
+<td>122.49</td>
+<td>0.195</td>
+<td>[-0.071, 0.344]</td>
+</tr>
+</tbody>
+</table>
+<p>Cohen’s d (pooled descriptive standardization):
+<strong>0.230</strong>.</p>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>w3 <span class="ot">&lt;-</span> <span class="fu">welch</span>(<span class="st">&quot;Employee_mean&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Group=</span><span class="fu">c</span>(<span class="st">&quot;Headquarters&quot;</span>,<span class="st">&quot;Elsewhere&quot;</span>),<span class="at">N=</span>w3[<span class="fu">c</span>(<span class="st">&quot;n1&quot;</span>,<span class="st">&quot;n2&quot;</span>)],</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a> <span class="at">Mean=</span><span class="fu">fmt</span>(w3[<span class="fu">c</span>(<span class="st">&quot;m1&quot;</span>,<span class="st">&quot;m2&quot;</span>)],<span class="dv">2</span>),<span class="at">SD=</span><span class="fu">fmt</span>(w3[<span class="fu">c</span>(<span class="st">&quot;sd1&quot;</span>,<span class="st">&quot;sd2&quot;</span>)],<span class="dv">2</span>)))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Difference=</span><span class="fu">fmt</span>(w3[<span class="st">&quot;difference&quot;</span>]),<span class="at">t=</span><span class="fu">fmt</span>(w3[<span class="st">&quot;t&quot;</span>],<span class="dv">2</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a> <span class="at">df=</span><span class="fu">fmt</span>(w3[<span class="st">&quot;df&quot;</span>],<span class="dv">2</span>),<span class="at">p=</span><span class="fu">pfmt</span>(w3[<span class="st">&quot;p&quot;</span>]),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a> <span class="at">CI_95=</span><span class="fu">paste0</span>(<span class="st">&quot;[&quot;</span>,<span class="fu">fmt</span>(w3[<span class="st">&quot;lower&quot;</span>]),<span class="st">&quot;, &quot;</span>,<span class="fu">fmt</span>(w3[<span class="st">&quot;upper&quot;</span>]),<span class="st">&quot;]&quot;</span>)))</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>pooled_sd <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(((w3[<span class="st">&quot;n1&quot;</span>]<span class="sc">-</span><span class="dv">1</span>)<span class="sc">*</span>w3[<span class="st">&quot;sd1&quot;</span>]<span class="sc">^</span><span class="dv">2</span><span class="sc">+</span>(w3[<span class="st">&quot;n2&quot;</span>]<span class="sc">-</span><span class="dv">1</span>)<span class="sc">*</span>w3[<span class="st">&quot;sd2&quot;</span>]<span class="sc">^</span><span class="dv">2</span>)<span class="sc">/</span>(w3[<span class="st">&quot;n1&quot;</span>]<span class="sc">+</span>w3[<span class="st">&quot;n2&quot;</span>]<span class="sc">-</span><span class="dv">2</span>))</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Cohen&#39;s d (pooled descriptive standardization): **&quot;</span>,<span class="fu">fmt</span>(w3[<span class="st">&quot;difference&quot;</span>]<span class="sc">/</span>pooled_sd),<span class="st">&quot;**.</span><span class="sc">\n\n</span><span class="st">&quot;</span>,<span class="at">sep=</span><span class="st">&quot;&quot;</span>)</span></code></pre></div>
+</details>
+<p>Headquarters members report a slightly higher proficiency mean
+(<strong>4.28 versus 4.14</strong>), but Welch’s t(122.49) = 1.30, p =
+.195, with an unadjusted 95% difference interval of approximately
+<strong>[−0.071, 0.344]</strong>. The observed difference is small (d ≈
+.23), and this sample does not provide clear evidence of a residence
+difference in employee proficiency.</p>
+<h2 id="r4b-awareness-and-use-of-all-14-services">R4b: Awareness and use
+of all 14 services</h2>
+<p>For each service, H₀ states that the three-category awareness/use
+distribution is independent of residence. A mean t-test is not
+appropriate for these categories. Counts below follow the cleaned
+recodes; each headquarters row totals 57 and each elsewhere row 71.
+“Used / known-unused / unaware” is the category order. Q26 has no
+reported users, so its all-zero use category is omitted from the test,
+leaving a 2 × 2 table.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Service</th>
+<th>Headquarters_counts</th>
+<th>Elsewhere_counts</th>
+<th>Headquarters_aware_percent</th>
+<th>Elsewhere_aware_percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Regular share accounts</td>
+<td>34 / 16 / 7</td>
+<td>49 / 16 / 6</td>
+<td>87.7</td>
+<td>91.5</td>
+</tr>
+<tr class="even">
+<td>Special subaccounts</td>
+<td>22 / 31 / 4</td>
+<td>24 / 39 / 8</td>
+<td>93.0</td>
+<td>88.7</td>
+</tr>
+<tr class="odd">
+<td>Christmas club accounts</td>
+<td>17 / 35 / 5</td>
+<td>25 / 40 / 6</td>
+<td>91.2</td>
+<td>91.5</td>
+</tr>
+<tr class="even">
+<td>Individual retirement accounts</td>
+<td>16 / 27 / 14</td>
+<td>19 / 37 / 15</td>
+<td>75.4</td>
+<td>78.9</td>
+</tr>
+<tr class="odd">
+<td>MasterCard</td>
+<td>10 / 22 / 25</td>
+<td>5 / 35 / 31</td>
+<td>56.1</td>
+<td>56.3</td>
+</tr>
+<tr class="even">
+<td>Signature loans</td>
+<td>4 / 45 / 8</td>
+<td>1 / 59 / 11</td>
+<td>86.0</td>
+<td>84.5</td>
+</tr>
+<tr class="odd">
+<td>New car loans</td>
+<td>2 / 45 / 10</td>
+<td>3 / 54 / 14</td>
+<td>82.5</td>
+<td>80.3</td>
+</tr>
+<tr class="even">
+<td>Late-model car loans</td>
+<td>8 / 43 / 6</td>
+<td>4 / 59 / 8</td>
+<td>89.5</td>
+<td>88.7</td>
+</tr>
+<tr class="odd">
+<td>Older-model car loans</td>
+<td>15 / 38 / 4</td>
+<td>18 / 45 / 8</td>
+<td>93.0</td>
+<td>88.7</td>
+</tr>
+<tr class="even">
+<td>Household/appliance loans</td>
+<td>19 / 33 / 5</td>
+<td>18 / 47 / 6</td>
+<td>91.2</td>
+<td>91.5</td>
+</tr>
+<tr class="odd">
+<td>Recreational loans</td>
+<td>22 / 30 / 5</td>
+<td>33 / 30 / 8</td>
+<td>91.2</td>
+<td>88.7</td>
+</tr>
+<tr class="even">
+<td>Share-collateralized loans</td>
+<td>31 / 25 / 1</td>
+<td>38 / 32 / 1</td>
+<td>98.2</td>
+<td>98.6</td>
+</tr>
+<tr class="odd">
+<td>IRA loans</td>
+<td>36 / 21 / 0</td>
+<td>42 / 25 / 4</td>
+<td>100.0</td>
+<td>94.4</td>
+</tr>
+<tr class="even">
+<td>Line of credit loans</td>
+<td>0 / 37 / 20</td>
+<td>0 / 43 / 28</td>
+<td>64.9</td>
+<td>60.6</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Service</th>
+<th>Chi_square</th>
+<th>df</th>
+<th>Pearson_p</th>
+<th>Primary_method</th>
+<th>Primary_p</th>
+<th>Holm_p</th>
+<th>Cramers_V</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Regular share accounts</td>
+<td>1.27</td>
+<td>2</td>
+<td>0.529</td>
+<td>Pearson</td>
+<td>0.529</td>
+<td>1.000</td>
+<td>0.100</td>
+</tr>
+<tr class="even">
+<td>Special subaccounts</td>
+<td>0.81</td>
+<td>2</td>
+<td>0.666</td>
+<td>Pearson</td>
+<td>0.666</td>
+<td>1.000</td>
+<td>0.080</td>
+</tr>
+<tr class="odd">
+<td>Christmas club accounts</td>
+<td>0.42</td>
+<td>2</td>
+<td>0.810</td>
+<td>Fisher exact</td>
+<td>0.860</td>
+<td>1.000</td>
+<td>0.057</td>
+</tr>
+<tr class="even">
+<td>Individual retirement accounts</td>
+<td>0.33</td>
+<td>2</td>
+<td>0.849</td>
+<td>Pearson</td>
+<td>0.849</td>
+<td>1.000</td>
+<td>0.051</td>
+</tr>
+<tr class="odd">
+<td>MasterCard</td>
+<td>3.79</td>
+<td>2</td>
+<td>0.150</td>
+<td>Pearson</td>
+<td>0.150</td>
+<td>1.000</td>
+<td>0.172</td>
+</tr>
+<tr class="even">
+<td>Signature loans</td>
+<td>2.66</td>
+<td>2</td>
+<td>0.265</td>
+<td>Fisher exact</td>
+<td>0.319</td>
+<td>1.000</td>
+<td>0.144</td>
+</tr>
+<tr class="odd">
+<td>New car loans</td>
+<td>0.16</td>
+<td>2</td>
+<td>0.925</td>
+<td>Fisher exact</td>
+<td>0.938</td>
+<td>1.000</td>
+<td>0.035</td>
+</tr>
+<tr class="even">
+<td>Late-model car loans</td>
+<td>2.63</td>
+<td>2</td>
+<td>0.269</td>
+<td>Pearson</td>
+<td>0.269</td>
+<td>1.000</td>
+<td>0.143</td>
+</tr>
+<tr class="odd">
+<td>Older-model car loans</td>
+<td>0.67</td>
+<td>2</td>
+<td>0.714</td>
+<td>Pearson</td>
+<td>0.714</td>
+<td>1.000</td>
+<td>0.073</td>
+</tr>
+<tr class="even">
+<td>Household/appliance loans</td>
+<td>1.05</td>
+<td>2</td>
+<td>0.592</td>
+<td>Fisher exact</td>
+<td>0.622</td>
+<td>1.000</td>
+<td>0.091</td>
+</tr>
+<tr class="odd">
+<td>Recreational loans</td>
+<td>1.38</td>
+<td>2</td>
+<td>0.502</td>
+<td>Pearson</td>
+<td>0.502</td>
+<td>1.000</td>
+<td>0.104</td>
+</tr>
+<tr class="even">
+<td>Share-collateralized loans</td>
+<td>0.04</td>
+<td>2</td>
+<td>0.981</td>
+<td>Fisher exact</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.017</td>
+</tr>
+<tr class="odd">
+<td>IRA loans</td>
+<td>3.32</td>
+<td>2</td>
+<td>0.190</td>
+<td>Fisher exact</td>
+<td>0.242</td>
+<td>1.000</td>
+<td>0.161</td>
+</tr>
+<tr class="even">
+<td>Line of credit loans</td>
+<td>0.26</td>
+<td>1</td>
+<td>0.613</td>
+<td>Pearson</td>
+<td>0.613</td>
+<td>1.000</td>
+<td>0.045</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>services <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Regular share accounts&quot;</span>,<span class="st">&quot;Special subaccounts&quot;</span>,<span class="st">&quot;Christmas club accounts&quot;</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Individual retirement accounts&quot;</span>,<span class="st">&quot;MasterCard&quot;</span>,<span class="st">&quot;Signature loans&quot;</span>,<span class="st">&quot;New car loans&quot;</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Late-model car loans&quot;</span>,<span class="st">&quot;Older-model car loans&quot;</span>,<span class="st">&quot;Household/appliance loans&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Recreational loans&quot;</span>,<span class="st">&quot;Share-collateralized loans&quot;</span>,<span class="st">&quot;IRA loans&quot;</span>,<span class="st">&quot;Line of credit loans&quot;</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>service_vars <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;q&quot;</span>,<span class="dv">13</span><span class="sc">:</span><span class="dv">26</span>,<span class="st">&quot;_r&quot;</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>service_results <span class="ot">&lt;-</span> <span class="fu">lapply</span>(service_vars,cat_test)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>full_counts <span class="ot">&lt;-</span> <span class="cf">function</span>(v,g) {</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a> z <span class="ot">&lt;-</span> counts[counts<span class="sc">$</span>item<span class="sc">==</span>v <span class="sc">&amp;</span> counts<span class="sc">$</span>group<span class="sc">==</span>g,]</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="cf">function</span>(k) <span class="fu">sum</span>(z<span class="sc">$</span>n[z<span class="sc">$</span>category<span class="sc">==</span>k]))</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Service=</span>services,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a> <span class="at">Headquarters_counts=</span><span class="fu">sapply</span>(service_vars,<span class="cf">function</span>(v)<span class="fu">paste</span>(<span class="fu">full_counts</span>(v,<span class="dv">1</span>),<span class="at">collapse=</span><span class="st">&quot; / &quot;</span>)),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a> <span class="at">Elsewhere_counts=</span><span class="fu">sapply</span>(service_vars,<span class="cf">function</span>(v)<span class="fu">paste</span>(<span class="fu">full_counts</span>(v,<span class="dv">2</span>),<span class="at">collapse=</span><span class="st">&quot; / &quot;</span>)),</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a> <span class="at">Headquarters_aware_percent=</span><span class="fu">sapply</span>(service_vars,<span class="cf">function</span>(v)<span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span><span class="fu">sum</span>(<span class="fu">full_counts</span>(v,<span class="dv">1</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])<span class="sc">/</span><span class="dv">57</span>,<span class="dv">1</span>)),</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a> <span class="at">Elsewhere_aware_percent=</span><span class="fu">sapply</span>(service_vars,<span class="cf">function</span>(v)<span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span><span class="fu">sum</span>(<span class="fu">full_counts</span>(v,<span class="dv">2</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])<span class="sc">/</span><span class="dv">71</span>,<span class="dv">1</span>))))</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">sapply</span>(service_results,<span class="cf">function</span>(x)x<span class="sc">$</span>p)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Service=</span>services,<span class="at">Chi_square=</span><span class="fu">fmt</span>(<span class="fu">sapply</span>(service_results,<span class="cf">function</span>(x)x<span class="sc">$</span>chi),<span class="dv">2</span>),</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a> <span class="at">df=</span><span class="fu">sapply</span>(service_results,<span class="cf">function</span>(x)x<span class="sc">$</span>df),</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a> <span class="at">Pearson_p=</span><span class="fu">pfmt</span>(<span class="fu">sapply</span>(service_results,<span class="cf">function</span>(x)x<span class="sc">$</span>pearson_p)),</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a> <span class="at">Primary_method=</span><span class="fu">sapply</span>(service_results,<span class="cf">function</span>(x)x<span class="sc">$</span>method),<span class="at">Primary_p=</span><span class="fu">pfmt</span>(sp),</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a> <span class="at">Holm_p=</span><span class="fu">pfmt</span>(<span class="fu">p.adjust</span>(sp,<span class="st">&quot;holm&quot;</span>)),<span class="at">Cramers_V=</span><span class="fu">fmt</span>(<span class="fu">sapply</span>(service_results,<span class="cf">function</span>(x)x<span class="sc">$</span>V))))</span></code></pre></div>
+</details>
+<p><strong>Interpretation:</strong> none of the 14 services shows a
+statistically significant residence association using its primary test,
+either before or after Holm adjustment. Pearson statistics are displayed
+for consistency and effect-size calculation, but Fisher p-values govern
+sparse tables. The data do not justify a claim that headquarters
+residence explains service-awareness differences. This does not
+establish equal awareness, and limited cell sizes reduce sensitivity for
+rarely used products.</p>
+<h2 id="r4c-operational-effectiveness">R4c: Operational
+effectiveness</h2>
+<p>Numeric comparisons cover statement accuracy, each separate Q31–Q34
+item, and overall management. Categorical comparisons cover Q9
+frequency, Q11 clarity, and Q12 confidentiality. This produces
+<strong>nine operational tests</strong>, treated as one Holm family. Q12
+excludes no-answer cases; overall management excludes seven unavailable
+ratings.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>HQ_N</th>
+<th>HQ_mean</th>
+<th>HQ_SD</th>
+<th>Else_N</th>
+<th>Else_mean</th>
+<th>Else_SD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Statement accuracy (1–4)</td>
+<td>57</td>
+<td>3.49</td>
+<td>0.66</td>
+<td>71</td>
+<td>3.45</td>
+<td>0.63</td>
+</tr>
+<tr class="even">
+<td>Personnel confidentiality</td>
+<td>57</td>
+<td>4.05</td>
+<td>0.67</td>
+<td>71</td>
+<td>3.86</td>
+<td>0.68</td>
+</tr>
+<tr class="odd">
+<td>Prompt processing</td>
+<td>57</td>
+<td>3.68</td>
+<td>0.81</td>
+<td>71</td>
+<td>3.75</td>
+<td>0.79</td>
+</tr>
+<tr class="even">
+<td>Services meet needs</td>
+<td>57</td>
+<td>3.60</td>
+<td>0.73</td>
+<td>71</td>
+<td>3.59</td>
+<td>0.65</td>
+</tr>
+<tr class="odd">
+<td>Application simplicity</td>
+<td>57</td>
+<td>3.28</td>
+<td>0.92</td>
+<td>71</td>
+<td>3.61</td>
+<td>0.62</td>
+</tr>
+<tr class="even">
+<td>Overall management</td>
+<td>54</td>
+<td>4.02</td>
+<td>0.66</td>
+<td>67</td>
+<td>4.10</td>
+<td>0.78</td>
+</tr>
+</tbody>
+</table>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Difference</th>
+<th>CI_95</th>
+<th>t</th>
+<th>df</th>
+<th>p</th>
+<th>Holm_p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Statement accuracy (1–4)</td>
+<td>0.041</td>
+<td>[-0.187, 0.268]</td>
+<td>0.35</td>
+<td>117.53</td>
+<td>0.724</td>
+<td>1.000</td>
+</tr>
+<tr class="even">
+<td>Personnel confidentiality</td>
+<td>0.193</td>
+<td>[-0.044, 0.431]</td>
+<td>1.62</td>
+<td>121.26</td>
+<td>0.109</td>
+<td>0.870</td>
+</tr>
+<tr class="odd">
+<td>Prompt processing</td>
+<td>-0.062</td>
+<td>[-0.343, 0.219]</td>
+<td>-0.44</td>
+<td>118.94</td>
+<td>0.661</td>
+<td>1.000</td>
+</tr>
+<tr class="even">
+<td>Services meet needs</td>
+<td>0.005</td>
+<td>[-0.239, 0.249]</td>
+<td>0.04</td>
+<td>112.93</td>
+<td>0.968</td>
+<td>1.000</td>
+</tr>
+<tr class="odd">
+<td>Application simplicity</td>
+<td>-0.325</td>
+<td>[-0.608, -0.042]</td>
+<td>-2.28</td>
+<td>94.24</td>
+<td>0.025</td>
+<td>0.224</td>
+</tr>
+<tr class="even">
+<td>Overall management</td>
+<td>-0.086</td>
+<td>[-0.345, 0.173]</td>
+<td>-0.66</td>
+<td>118.74</td>
+<td>0.513</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>HQ_counts</th>
+<th>Else_counts</th>
+<th>Chi_square</th>
+<th>df</th>
+<th>Primary_method</th>
+<th>p</th>
+<th>Holm_p</th>
+<th>Cramers_V</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Frequency: about right / insufficient</td>
+<td>45 / 12</td>
+<td>54 / 17</td>
+<td>0.15</td>
+<td>1</td>
+<td>Pearson</td>
+<td>0.698</td>
+<td>1.000</td>
+<td>0.034</td>
+</tr>
+<tr class="even">
+<td>Clarity: yes / no</td>
+<td>55 / 2</td>
+<td>70 / 1</td>
+<td>0.61</td>
+<td>1</td>
+<td>Fisher exact</td>
+<td>0.585</td>
+<td>1.000</td>
+<td>0.069</td>
+</tr>
+<tr class="odd">
+<td>Confidentiality: yes / no</td>
+<td>31 / 18</td>
+<td>43 / 14</td>
+<td>1.85</td>
+<td>1</td>
+<td>Pearson</td>
+<td>0.173</td>
+<td>1.000</td>
+<td>0.132</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>HQ_percent</th>
+<th>Else_percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>About-right frequency</td>
+<td>78.9</td>
+<td>76.1</td>
+</tr>
+<tr class="even">
+<td>Easy-to-understand statements</td>
+<td>96.5</td>
+<td>98.6</td>
+</tr>
+<tr class="odd">
+<td>Confidential accounts</td>
+<td>63.3</td>
+<td>75.4</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>op_vars <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;q10_r&quot;</span>,<span class="st">&quot;q31&quot;</span>,<span class="st">&quot;q32&quot;</span>,<span class="st">&quot;q33&quot;</span>,<span class="st">&quot;q34&quot;</span>,<span class="st">&quot;Q37_r&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>op_labels <span class="ot">&lt;-</span> r6_labels</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>op_w <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(op_vars,welch))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>op_cat <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">cat_test</span>(<span class="st">&quot;q9&quot;</span>),<span class="fu">cat_test</span>(<span class="st">&quot;q11&quot;</span>),<span class="fu">cat_test</span>(<span class="st">&quot;q12&quot;</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>op_p <span class="ot">&lt;-</span> <span class="fu">c</span>(op_w[,<span class="st">&quot;p&quot;</span>],<span class="fu">sapply</span>(op_cat,<span class="cf">function</span>(x)x<span class="sc">$</span>p))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>op_holm <span class="ot">&lt;-</span> <span class="fu">p.adjust</span>(op_p,<span class="st">&quot;holm&quot;</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Measure=</span>op_labels,<span class="at">HQ_N=</span>op_w[,<span class="st">&quot;n1&quot;</span>],<span class="at">HQ_mean=</span><span class="fu">fmt</span>(op_w[,<span class="st">&quot;m1&quot;</span>],<span class="dv">2</span>),<span class="at">HQ_SD=</span><span class="fu">fmt</span>(op_w[,<span class="st">&quot;sd1&quot;</span>],<span class="dv">2</span>),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a> <span class="at">Else_N=</span>op_w[,<span class="st">&quot;n2&quot;</span>],<span class="at">Else_mean=</span><span class="fu">fmt</span>(op_w[,<span class="st">&quot;m2&quot;</span>],<span class="dv">2</span>),<span class="at">Else_SD=</span><span class="fu">fmt</span>(op_w[,<span class="st">&quot;sd2&quot;</span>],<span class="dv">2</span>)))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Measure=</span>op_labels,<span class="at">Difference=</span><span class="fu">fmt</span>(op_w[,<span class="st">&quot;difference&quot;</span>]),</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a> <span class="at">CI_95=</span><span class="fu">paste0</span>(<span class="st">&quot;[&quot;</span>,<span class="fu">fmt</span>(op_w[,<span class="st">&quot;lower&quot;</span>]),<span class="st">&quot;, &quot;</span>,<span class="fu">fmt</span>(op_w[,<span class="st">&quot;upper&quot;</span>]),<span class="st">&quot;]&quot;</span>),</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a> <span class="at">t=</span><span class="fu">fmt</span>(op_w[,<span class="st">&quot;t&quot;</span>],<span class="dv">2</span>),<span class="at">df=</span><span class="fu">fmt</span>(op_w[,<span class="st">&quot;df&quot;</span>],<span class="dv">2</span>),<span class="at">p=</span><span class="fu">pfmt</span>(op_w[,<span class="st">&quot;p&quot;</span>]),<span class="at">Holm_p=</span><span class="fu">pfmt</span>(op_holm[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>])))</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>cat_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Frequency: about right / insufficient&quot;</span>,<span class="st">&quot;Clarity: yes / no&quot;</span>,<span class="st">&quot;Confidentiality: yes / no&quot;</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Measure=</span>cat_labels,</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a> <span class="at">HQ_counts=</span><span class="fu">sapply</span>(op_cat,<span class="cf">function</span>(x)<span class="fu">paste</span>(x<span class="sc">$</span>tab[<span class="dv">1</span>,],<span class="at">collapse=</span><span class="st">&quot; / &quot;</span>)),</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a> <span class="at">Else_counts=</span><span class="fu">sapply</span>(op_cat,<span class="cf">function</span>(x)<span class="fu">paste</span>(x<span class="sc">$</span>tab[<span class="dv">2</span>,],<span class="at">collapse=</span><span class="st">&quot; / &quot;</span>)),</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a> <span class="at">Chi_square=</span><span class="fu">fmt</span>(<span class="fu">sapply</span>(op_cat,<span class="cf">function</span>(x)x<span class="sc">$</span>chi),<span class="dv">2</span>),<span class="at">df=</span><span class="dv">1</span>,</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a> <span class="at">Primary_method=</span><span class="fu">sapply</span>(op_cat,<span class="cf">function</span>(x)x<span class="sc">$</span>method),</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a> <span class="at">p=</span><span class="fu">pfmt</span>(op_p[<span class="dv">7</span><span class="sc">:</span><span class="dv">9</span>]),<span class="at">Holm_p=</span><span class="fu">pfmt</span>(op_holm[<span class="dv">7</span><span class="sc">:</span><span class="dv">9</span>]),</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a> <span class="at">Cramers_V=</span><span class="fu">fmt</span>(<span class="fu">sapply</span>(op_cat,<span class="cf">function</span>(x)x<span class="sc">$</span>V))))</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="fu">mdtable</span>(<span class="fu">data.frame</span>(<span class="at">Measure=</span><span class="fu">c</span>(<span class="st">&quot;About-right frequency&quot;</span>,<span class="st">&quot;Easy-to-understand statements&quot;</span>,<span class="st">&quot;Confidential accounts&quot;</span>),</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a> <span class="at">HQ_percent=</span><span class="fu">c</span>(<span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span><span class="dv">45</span><span class="sc">/</span><span class="dv">57</span>,<span class="dv">1</span>),<span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span><span class="dv">55</span><span class="sc">/</span><span class="dv">57</span>,<span class="dv">1</span>),<span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span><span class="dv">31</span><span class="sc">/</span><span class="dv">49</span>,<span class="dv">1</span>)),</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a> <span class="at">Else_percent=</span><span class="fu">c</span>(<span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span><span class="dv">54</span><span class="sc">/</span><span class="dv">71</span>,<span class="dv">1</span>),<span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span><span class="dv">70</span><span class="sc">/</span><span class="dv">71</span>,<span class="dv">1</span>),<span class="fu">fmt</span>(<span class="dv">100</span><span class="sc">*</span><span class="dv">43</span><span class="sc">/</span><span class="dv">57</span>,<span class="dv">1</span>))))</span></code></pre></div>
+</details>
+<p><strong>Interpretation:</strong> application simplicity is rated
+lower by headquarters members (<strong>3.28 versus 3.61</strong>). The
+unadjusted Welch result is t(94.24) = −2.28, p = .025, difference =
+<strong>−0.325</strong>, unadjusted 95% CI <strong>[−0.608,
+−0.042]</strong>. However, its Holm-adjusted p is approximately
+<strong>.224</strong> across the nine operational tests. This is a
+tentative pattern for follow-up, not a confirmed residence effect. The
+other numerical and categorical comparisons are nonsignificant even
+before adjustment.</p>
+<p>Q12 yes/no denominators are <strong>49 headquarters</strong> and
+<strong>57 elsewhere</strong>; excluded no answers are 8 and 14,
+respectively. Overall-management valid sample sizes are <strong>54 and
+67</strong>. Unequal missingness could affect comparisons if the missing
+opinions differ systematically.</p>
+<h1 id="recommendations-and-limitations">Recommendations and
+limitations</h1>
+<ol type="1">
+<li><strong>Maintain employee-service strengths.</strong> Preserve
+courtesy and helpfulness and examine whether availability meets members’
+schedules.</li>
+<li><strong>Review statement preferences.</strong> Ask members wanting
+more frequent statements about desired timing and delivery channels
+rather than changing frequency for everyone.</li>
+<li><strong>Investigate confidentiality concerns.</strong> Clarify what
+led 32 valid respondents to answer no on Q12 and examine the 22 no
+answers. Perception data alone cannot establish whether an actual
+privacy breach occurred.</li>
+<li><strong>Simplify the loan-application experience.</strong> Review
+confusing instructions, required documents, and completion steps.
+Examine the tentative headquarters pattern with additional data; the
+adjusted test does not establish a difference.</li>
+<li><strong>Verify service coding before targeted campaigns.</strong>
+The residence association tests are invariant to category relabeling,
+but product-use narratives are not. No tested service supplies clear
+evidence for residence-specific messaging.</li>
+</ol>
+<p>The analysis follows the assigned methods but treats rating scales as
+approximately interval, relies on a small responding sample, and
+examines multiple outcomes. Robustness to ordinal models was not tested.
+Unadjusted confidence intervals are useful estimates, not familywise
+simultaneous intervals. Nonsignificant findings do not demonstrate
+equivalence, and residence associations do not establish causality. The
+questionnaire’s 123-versus-128 discrepancy and service coding should be
+reconciled before client decisions.</p>
+<h1 id="appendix">Appendix</h1>
+<h2 id="analysis-coverage">Analysis coverage</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Variables</th>
+<th>Reported evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R3</td>
+<td>Q3–Q6 employee mean</td>
+<td>Item descriptions, composite description, one-sample test versus 4,
+confidence interval, standardized effect</td>
+</tr>
+<tr class="even">
+<td>R6</td>
+<td>Q9–Q12, Q31–Q34, Q37</td>
+<td>Valid frequencies, explicit goodness-of-fit references, separate
+rating tests, overall management</td>
+</tr>
+<tr class="odd">
+<td>R4a</td>
+<td>Q38 and employee mean</td>
+<td>Group descriptions, Welch test, difference interval, effect
+size</td>
+</tr>
+<tr class="even">
+<td>R4b</td>
+<td>Q38 and Q13r–Q26r</td>
+<td>All 14 cross-tabs, chi-square statistics, sparse-cell exact tests,
+Holm adjustment, Cramér’s V</td>
+</tr>
+<tr class="odd">
+<td>R4c</td>
+<td>Q38 and R6 measures</td>
+<td>Six Welch tests, three categorical tests, group denominators, Holm
+adjustment</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-materials">Source materials</h2>
+<ul>
+<li>Instructor-supplied <code>Case 31 Data_efcu_4.sav</code>, contained
+in the previously supplied Case 31 materials.</li>
+<li><em>Case 31: Employees Federal Credit Union</em>, printed
+pp. 705–709; questionnaire and codebook, pp. 707–709.</li>
+<li><em>IC–M08–Data Analysis Table–Research
+Questions–Case31–Assignment</em>, including R3 and R4a–R4c
+mappings.</li>
+<li>Canvas Step 3-0, Step 3-1, and the submission page supplied with
+this request.</li>
+<li><a
+href="https://github.com/jaejungca/case31/blob/main/Jung_Jae_case31_analysis_present-all.qmd">Instructor’s
+Case 31 analysis demonstration</a>, used to confirm the R3 reference of
+4 and categorical treatment of Q9.</li>
+<li>Prior <em>Case 31: Reliability and Factor Analysis for R3 and
+R6</em> submission, used only for measurement decisions.</li>
+</ul>
+<h2 id="optional-check-against-the-local-sav-file">Optional check
+against the local SAV file</h2>
+<p>The report itself does not require this file or <code>haven</code>.
+To verify the group summaries directly, put the instructor’s SAV file
+beside the QMD and run the optional code below. Do not upload respondent
+records to a public repository.</p>
+<details>
+<summary>
+Show R code
+</summary>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(haven)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">read_sav</span>(<span class="st">&quot;Case 31 Data_efcu_4.sav&quot;</span>))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>x[] <span class="ot">&lt;-</span> <span class="fu">lapply</span>(x,as.numeric)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(x)<span class="sc">==</span><span class="dv">128</span>, <span class="fu">sum</span>(x<span class="sc">$</span>q38<span class="sc">==</span><span class="dv">1</span>)<span class="sc">==</span><span class="dv">57</span>, <span class="fu">sum</span>(x<span class="sc">$</span>q38<span class="sc">==</span><span class="dv">2</span>)<span class="sc">==</span><span class="dv">71</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>Employee_mean <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(x[<span class="fu">paste0</span>(<span class="st">&quot;q&quot;</span>,<span class="dv">3</span><span class="sc">:</span><span class="dv">6</span>)],<span class="at">na.rm=</span><span class="cn">FALSE</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(x<span class="sc">$</span>Employee_mean,x<span class="sc">$</span>Att_employee,<span class="at">check.attributes=</span><span class="cn">FALSE</span>)))</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Do not apply filter_$. Keep both residence groups.</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>q12[<span class="sc">!</span>x<span class="sc">$</span>q12 <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>Q37_r <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(x<span class="sc">$</span>q37 <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>,<span class="dv">6</span><span class="sc">-</span>x<span class="sc">$</span>q37,<span class="cn">NA_real_</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">t.test</span>(x<span class="sc">$</span>Employee_mean,<span class="at">mu=</span><span class="dv">4</span>))</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">t.test</span>(Employee_mean <span class="sc">~</span> q38,<span class="at">data=</span>x))</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">t.test</span>(q34 <span class="sc">~</span> q38,<span class="at">data=</span>x))</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">table</span>(x<span class="sc">$</span>q38,x<span class="sc">$</span>q12,<span class="at">useNA=</span><span class="st">&quot;ifany&quot;</span>))</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">13</span><span class="sc">:</span><span class="dv">26</span>) <span class="fu">print</span>(<span class="fu">table</span>(x<span class="sc">$</span>q38,x[[<span class="fu">paste0</span>(<span class="st">&quot;q&quot;</span>,i,<span class="st">&quot;_r&quot;</span>)]]))</span></code></pre></div>
+</details>
+<h2 id="github-repository-and-github-pages">GitHub repository and GitHub Pages</h2>
+<p>This report shares the existing Case 31 repository with the earlier R1, R2, R5, and R6 assignment. Each report has its own filename and direct GitHub Pages link.</p>
+<ul>
+<li><a href="https://github.com/erttbx/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6">GitHub Repository</a></li>
+<li><a href="https://erttbx.github.io/IC11-2-Case-31---Summary-of-Data-Analysis-R1-R2-R5-R6/Luo-Yujia-Case31-R3-R6-R4.html">GitHub Pages — R3, R6, and R4 Report</a></li>
+</ul>
+<p>Report files: <code>Luo-Yujia-Case31-R3-R6-R4.qmd</code> and <code>Luo-Yujia-Case31-R3-R6-R4.html</code>. The repository homepage continues to open the earlier assignment; the direct report link above opens this submission.</p>
+<h2 id="reproduction">Reproduction</h2>
+<p>Open this QMD in Positron and select <strong>Render</strong>, or run
+<code>quarto render Luo-Yujia-Case31-R3-R6-R4.qmd</code>. The main
+analysis uses base R and embedded aggregate inputs; the optional local
+SAV check is disabled. The HTML can be opened directly without a
+separate image or assets folder.</p>
+</body>
+</html>
